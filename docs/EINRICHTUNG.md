@@ -8,7 +8,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 - [x] 4 Stil, Figuren, Name, Stimme, Musik (2026-12-24, keine Stimme)
 - [x] 5 Prototyp (2026-12-24, ganzes Video „passt gut“, Maßstab in KONZEPT §4)
 - [x] 6 YouTube-Kanal (2026-12-24, Bild, Banner und Text sind online)
-- [ ] 7 GitHub, Schlüssel, YouTube-Login
+- [x] 7 GitHub, Schlüssel, YouTube-Login (2026-12-24, Zeitpläne sind aus)
 - [ ] 8 Freigabe-Seite
 - [ ] 9 Stil in die Automatik übertragen
 - [ ] 10 Erstes automatisches Video
@@ -27,7 +27,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
 
 ## Offen / wartet auf
-- Schritt 7: Repo `0fix11/vostrimo` ist öffentlich (Ja von ofix am 24.12.2026), jetzt startet ofix den Befehl `verbinden`.
+- Schritt 8: ofix hakt im GitHub-Token „Freigabe-Seite“ das Repo `vostrimo` an und erlaubt das neue Hochladen der Freigabe-Seite. Dort heißt der Kanal „Vostrimo“.
 - **Vor dem ersten Hochladen (Schritt 9, Pflicht):** Der Motor schreibt noch Video-Links, Video-IDs und Titel öffentlich ins Repo und in die Lauf-Protokolle (`upload.yml`, `video.yml`, `analyst.yml`, `pipeline/yt-cli.ts`, `pipeline/analyst.ts`, `docs/IDEEN.md`, `data/analyst.json`, Release-Texte). Das verrät den Kanal. Erst verschlüsseln oder weglassen, dann hochladen.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Zum Nachbauen von Schritt 5: Aufgabe `stories/runden/katzen-dach.json`, Ton `pipeline/klang.py` (legt auch Ablauf und Taktschläge fest), Bild `video/band/Folge.tsx` (Einstieg `out/qa/band-entry.tsx`, nur lokal; Bild stumm rendern, Ton mit ffmpeg dazu, zusammen unter 2 Minuten). Klänge: VCSL (CC0) in `assets-roh/`, nur lokal.
