@@ -27,7 +27,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
 
 ## Offen / wartet auf
-- Schritt 8: ofix hakt im GitHub-Token „Freigabe-Seite“ das Repo `vostrimo` an und erlaubt das neue Hochladen der Freigabe-Seite. Dort heißt der Kanal „Vostrimo“.
+- Schritt 8: Freigabe-Seite ist mit beiden Kanälen hochgeladen (24.12.2026, Prüfsumme gleich, alte Einstellungen erhalten), Token laut ofix angehakt. Offen: ofix meldet sich an, wählt oben „Vostrimo“ und sieht einen leeren Plan ohne Fehlermeldung.
 - **Vor dem ersten Hochladen (Schritt 9, Pflicht):** Der Motor schreibt noch Video-Links, Video-IDs und Titel öffentlich ins Repo und in die Lauf-Protokolle (`upload.yml`, `video.yml`, `analyst.yml`, `pipeline/yt-cli.ts`, `pipeline/analyst.ts`, `docs/IDEEN.md`, `data/analyst.json`, Release-Texte). Das verrät den Kanal. Erst verschlüsseln oder weglassen, dann hochladen.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Zum Nachbauen von Schritt 5: Aufgabe `stories/runden/katzen-dach.json`, Ton `pipeline/klang.py` (legt auch Ablauf und Taktschläge fest), Bild `video/band/Folge.tsx` (Einstieg `out/qa/band-entry.tsx`, nur lokal; Bild stumm rendern, Ton mit ffmpeg dazu, zusammen unter 2 Minuten). Klänge: VCSL (CC0) in `assets-roh/`, nur lokal.
