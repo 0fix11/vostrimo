@@ -10,7 +10,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 - [x] 6 YouTube-Kanal (2026-12-24, Bild, Banner und Text sind online)
 - [x] 7 GitHub, Schlüssel, YouTube-Login (2026-12-24, Zeitpläne sind aus)
 - [x] 8 Freigabe-Seite (2026-12-24, ofix sieht beide Kanäle)
-- [ ] 9 Stil in die Automatik übertragen
+- [x] 9 Stil in die Automatik übertragen (2026-12-24, ohne KI, Plan für 8 Tage steht)
 - [ ] 10 Erstes automatisches Video
 - [ ] 11 Dauerbetrieb einschalten
 - [ ] 12 Erste Woche
@@ -27,5 +27,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
 
 ## Offen / wartet auf
+- **Freigabe-Seite neu hochladen (vor Schritt 10, nur mit ofix' Ja):** Sie muss Titel, Links und Zahlen dieses Kanals entschlüsseln. Änderung liegt in `C:/Claude/Hypnocash/freigabe/worker.js` (Funktion `offen`), geprüft, noch nicht hochgeladen. Bis dahin zeigt sie Videos ohne Titel.
+- Schritt 10: `gh workflow run video.yml -R 0fix11/vostrimo -f date=<TT.MM.> -f slot=1` (nächster freier Plan-Eintrag), danach streng prüfen.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Maßstab nachbauen: Aufgabe `stories/runden/katzen-dach.json`. Probefolge auf dem PC (etwa 90 s): `npx tsx pipeline/folge.ts --film "Folge 001 Katzen" --run runs/probe`.
