@@ -1,0 +1,8 @@
+{
+  "_hinweis": "Sendezeiten pro Tag. ketten = wie viele Videos gleichzeitig gebaut werden (0 = Produktion aus).",
+  "zeitzone": "Europe/Vienna",
+  "zeiten": [
+    "18:00"
+  ],
+  "ketten": 0
+}

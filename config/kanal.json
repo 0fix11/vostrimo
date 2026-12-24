@@ -1,0 +1,14 @@
+{
+  "_hinweis": "Steckbrief des Kanals. Das Repo ist öffentlich: keine echten Namen, Mails, Adressen, Schlüssel. Auch YouTube-Name, Handle und Kanal-ID stehen nur in secrets/kanal.json (nicht im Git).",
+  "codename": "Vostrimo",
+  "repo": "0fix11/vostrimo",
+  "sprache": "en",
+  "thema": "Musik-Challenges: Zuschauer testen ihr musikalisches Geschick",
+  "zielgruppe": "Jugendliche und junge Erwachsene weltweit, ohne Musik-Vorwissen, am Handy (nicht als Kinderkanal)",
+  "stil": "Flache, matte 2D-Zeichnung ohne Ränder und Glanz, ruhiger schöner Ort, vier gleiche Tiere mit lustigen Hüten und Instrumenten, immer fröhlich",
+  "figuren": [
+    "Katzen",
+    "Pinguine",
+    "Frösche"
+  ]
+}

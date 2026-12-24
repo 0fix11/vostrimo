@@ -1,0 +1,40 @@
+{
+  "name": "vostrimo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "models": "tsx pipeline/list-models.ts",
+    "reel": "tsx pipeline/make-reel.ts",
+    "story": "tsx pipeline/make-story.ts",
+    "prop": "tsx pipeline/build-prop.ts",
+    "set": "tsx pipeline/build-set.ts",
+    "studio": "remotion studio video/index.ts",
+    "analyst": "tsx pipeline/analyst.ts",
+    "yt:login": "tsx pipeline/yt-cli.ts login",
+    "yt:whoami": "tsx pipeline/yt-cli.ts whoami",
+    "yt:upload": "tsx pipeline/yt-cli.ts upload"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@googleapis/youtube": "^40.1.0",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/renderer": "^4.0.548",
+    "@remotion/three": "4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "dotenv": "^18.0.10",
+    "google-auth-library": "^11.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

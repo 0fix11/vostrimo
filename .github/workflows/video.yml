@@ -1,0 +1,259 @@
+# Video bauen in der Cloud (GitHub Actions), ohne Upload.
+# Start: GitHub > Actions > "Video bauen" > Run workflow. Ergebnis: Release review-<lauf> für die Freigabe-Seite (docs/FREIGABE-SEITE.md)
+# und Artefakt "video". Mit "revise" (startet die Freigabe-Seite) setzt Gemini die Notizen in eine fertige Story um und rendert neu.
+# Mit "date" + "slot" baut er den Plan-Eintrag dieses Tages und gibt die Sendezeit mit. Mit "bis" (startet die Videoproduktion, nightly.yml)
+# nimmt er den nächsten pausierten oder freien Plan-Eintrag (Tag claim-<datum>-<zeit>) und startet danach den nächsten, wenn der vor "bis" fertig wird.
+name: Video bauen
+run-name: ${{ inputs.revise && format('Überarbeiten {0}', inputs.revise) || inputs.bis && 'Produktion' || inputs.slot && format('Video {0} Slot {1}', inputs.date, inputs.slot) || 'Video bauen' }}
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: "Fertige Story aus dem Repo, z. B. stories/toy-story-2.en.json (leer = Gemini schreibt nach Thema)"
+        required: false
+      topic:
+        description: "Thema (leer = nächste Ideenkarte aus docs/IDEEN.md, mit Requisiten-Bau)"
+        required: false
+      neu:
+        description: "Neu anfangen (sonst setzt ein Lauf nach einem abgebrochenen dessen Zwischenstand fort)"
+        type: boolean
+        default: false
+      revise:
+        description: "Nur Freigabe-Seite: Release, das überarbeitet wird (review-<lauf>)"
+        required: false
+      notes:
+        description: "Nur Freigabe-Seite: Notizen als JSON"
+        required: false
+      date:
+        description: "Nur Nachtlauf: Sendetag TT.MM."
+        required: false
+      slot:
+        description: "Plan-Eintrag: Nummer der Sendezeit an diesem Tag (1, 2, …)"
+        required: false
+      bis:
+        description: "Nur Nachtlauf: Ende der Nacht (ISO-Zeit). Nimmt selbst den nächsten freien Plan-Eintrag und startet danach den nächsten."
+        required: false
+
+permissions:
+  contents: write # Bibliothek ins Repo, Reservierung (Tag claim-…), Release
+  actions: write  # Zwischenstand holen, nächstes Nachtvideo starten
+
+jobs:
+  # Nachtlauf: freien Plan-Eintrag ab morgen reservieren. Das Tag anlegen klappt nur einmal, so nehmen zwei Ketten nie denselben.
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.p.outputs.go }}
+      date: ${{ steps.p.outputs.date }}
+      slot: ${{ steps.p.outputs.slot }}
+      claim: ${{ steps.p.outputs.claim }}
+      resume: ${{ steps.p.outputs.resume }}
+    steps:
+      - uses: actions/checkout@v4
+        if: inputs.bis
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIS: ${{ inputs.bis }}
+          DATE: ${{ inputs.date }}
+          SLOT: ${{ inputs.slot }}
+        run: |
+          if [ -z "$BIS" ]; then printf 'go=true\ndate=%s\nslot=%s\n' "$DATE" "$SLOT" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$(date +%s)" -ge "$(date -d "$BIS" +%s)" ]; then echo "Die Nacht ist vorbei ($BIS)"; echo go=false >> "$GITHUB_OUTPUT"; exit 0; fi
+          export TZ=$(jq -r .zeitzone config/schedule.json)
+          # Zuerst pausierte Einträge (wegen KI-Kontingent abgebrochen): Tag pause-<datum>-<HHMM>-<slot> löschen klappt nur einmal = übernommen
+          for t in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/pause-" -q '.[].ref' | sed 's#refs/tags/##' | sort); do
+            iso=${t:6:10}; [[ "$iso" < "$(date +%F)" ]] && continue
+            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t" > /dev/null 2>&1; then
+              printf 'go=true\ndate=%s\nslot=%s\nclaim=%s\nresume=true\n' "${iso:8:2}.${iso:5:2}." "${t:22}" "claim-$iso-${t:17:4}" >> "$GITHUB_OUTPUT"
+              echo "Fortsetzen: ${iso:8:2}.${iso:5:2}. Slot ${t:22}"; exit 0
+            fi
+          done
+          while read -r iso dm slot time; do
+            tag="claim-$iso-${time/:/}"
+            if gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" > /dev/null 2>&1; then
+              printf 'go=true\ndate=%s\nslot=%s\nclaim=%s\n' "$dm" "$slot" "$tag" >> "$GITHUB_OUTPUT"
+              echo "Reserviert: $dm Slot $slot ($time)"; exit 0
+            fi
+          done < <(BUILT="$(gh release list -L 200 --json name -q '.[].name')" node pipeline/next-slot.mjs "$(date +%F)") # ab heute (Wien): holt gescheiterte Einträge von heute nach, sonst ab morgen
+          echo "Kein freier Plan-Eintrag mehr, die Nacht ist fertig"; echo go=false >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ needs.pick.outputs.claim || 'Bau' }} # Freigabe-Seite ordnet den Lauf so dem Plan-Eintrag zu ("In Arbeit")
+    needs: pick
+    if: needs.pick.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350 # GitHub-Höchstwert 360; 3D ohne Grafikkarte braucht bis zu 2,5 h
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV" # Dauer dieses Videos = Schätzung für das nächste der Nacht
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "requirements-*.txt" }
+      # Arial Black / Impact wie unter Windows (Schrift der Untertitel). Installiert Microsofts Core-Fonts und nimmt deren EULA an.
+      - name: Schriften
+        run: |
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          # Fremde Paketquellen des Runners (z. B. Microsoft) fallen manchmal aus (403): nicht daran scheitern
+          sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get update || true; sudo apt-get install -y ttf-mscorefonts-installer && fc-cache -f
+      - name: Python-Umgebungen
+        run: |
+          python -m venv .venv-cb && .venv-cb/bin/pip install -r requirements-cb.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m venv .venv-tts && .venv-tts/bin/pip install -r requirements-tts.txt
+      - name: Modelle aus dem Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/whisper
+          key: models-v1
+      - run: npm ci
+      # Zwischenstände: Ist der letzte Lauf abgebrochen, macht dieser dort weiter (Story, fertige Sätze, Render bleiben)
+      - name: Zwischenstand holen
+        if: ${{ !inputs.neu && !inputs.story && !inputs.revise && !needs.pick.outputs.slot }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+        run: |
+          prev=$(gh run list -R "$GITHUB_REPOSITORY" -w video.yml -L 10 --json databaseId,status,conclusion -q '[.[] | select(.databaseId != ${{ github.run_id }} and .status == "completed")][0] | select(.conclusion != "success") | .databaseId')
+          if [ -n "$prev" ]; then gh run download "$prev" -R "$GITHUB_REPOSITORY" -n zwischenstand -D dl && bash pipeline/unpack.sh dl runs && echo "Zwischenstand von Lauf $prev geholt" || echo "Lauf $prev hat keinen Zwischenstand"; else echo "Letzter Lauf war erfolgreich, neuer Lauf"; fi
+      # Fortsetzen nach Kontingent-Pause: Zwischenstand dieses Plan-Eintrags aus dem abgebrochenen Lauf holen
+      - name: Zwischenstand des Plan-Eintrags holen
+        if: needs.pick.outputs.resume == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+          NAME: zwischenstand-${{ needs.pick.outputs.date }}-slot${{ needs.pick.outputs.slot }}
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$NAME&per_page=1" -q '.artifacts[0].workflow_run.id // empty')
+          if [ -n "$run" ]; then gh run download "$run" -n "$NAME" -D dl && bash pipeline/unpack.sh dl runs && echo "Zwischenstand von Lauf $run geholt" || echo "Zwischenstand von $run nicht lesbar, neu"; else echo "Kein Zwischenstand, neu"; fi
+      - name: Video bauen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STORY: ${{ inputs.story }}
+          TOPIC: ${{ inputs.topic }}
+          NEU: ${{ inputs.neu }}
+          REVISE: ${{ inputs.revise }}
+          NOTES: ${{ inputs.notes }}
+          DATE: ${{ needs.pick.outputs.date }}
+          SLOT: ${{ needs.pick.outputs.slot }}
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+        run: |
+          if [ -n "$REVISE" ]; then
+            d="runs/rev-${{ github.run_id }}"
+            gh release download "$REVISE" -p story.json.enc -D quelle && bash pipeline/seal.sh dec quelle/story.json.enc quelle/story.json
+            # Notizen leer ("[]"): nur neu rendern, z. B. nach einer Änderung an Ton oder Schnitt, ohne KI
+            # Mit neu: Film von Grund auf neu (Idee, Story, Drehort, Stimme, Bild) im aktuellen Stil, die Sendezeit bleibt
+            if [ "$NEU" = "true" ]; then
+              gh release view "$REVISE" --json body -q .body > alt.json
+              npx tsx pipeline/auto.ts --neu --date "$(jq -er .date alt.json)" --slot "$(jq -er .slot alt.json)"
+              mv "$(dirname "$(ls -t runs/*/final.mp4 | head -1)")" "$d"
+            elif [ -n "$STORY" ]; then mkdir -p "$d" && cp "$STORY" "$d/story.json" # fertige Story aus dem Repo ersetzt die alte
+            elif [ "${NOTES:-[]}" = "[]" ]; then mkdir -p "$d" && cp quelle/story.json "$d/"; else npx tsx pipeline/revise.ts quelle/story.json "$d"; fi
+            if [ -f "$d/story.json" ]; then npm run story -- --run "$d"; fi
+          elif [ -n "$SLOT" ]; then npx tsx pipeline/auto.ts --date "$DATE" --slot "$SLOT"
+          elif [ -n "$STORY" ]; then npm run story -- --story "$STORY"; else npx tsx pipeline/auto.ts "$TOPIC" $([ "$NEU" = "true" ] && echo --neu); fi
+      # Freigabe-Seite: neues Video als Release (Dateien verschlüsselt, Repo ist öffentlich); bei einer Überarbeitung ersetzt es die alte Fassung.
+      # Sendezeit: aus runs/<id>/slot.json (Nachtlauf), bei einer Überarbeitung von der alten Fassung.
+      - name: Zur Freigabe-Seite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISE: ${{ inputs.revise }}
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+        run: |
+          tag="review-${{ github.run_id }}"
+          if [ -n "$REVISE" ]; then d="runs/rev-${{ github.run_id }}"; else d=$(dirname "$(ls -t runs/*/final.mp4 | head -1)"); fi
+          x=$(cat "$d/revise.json" 2>/dev/null || echo '{}')
+          if [ -n "$REVISE" ] && [ ! -f "$d/final.mp4" ]; then
+            echo "Nichts über die Story lösbar: alte Fassung bekommt das Schild „braucht Claude“"
+            gh release view "$REVISE" --json body -q .body | jq --argjson x "$x" '. + {needsClaude: $x.needsClaude}' > old.json
+            gh release edit "$REVISE" --notes-file old.json
+            exit 0
+          fi
+          if [ -n "$REVISE" ]; then sl=$(gh release view "$REVISE" --json body -q .body | jq -c '{date, time, slot, publishAt} | with_entries(select(.value != null))'); else sl=$(cat "$d/slot.json" 2>/dev/null || echo '{}'); fi
+          jq -n --slurpfile s "$d/story.json" --slurpfile r "$d/ranking.json" --arg rev "$REVISE" --argjson x "$x" --argjson sl "$sl" \
+            '{movie: $s[0].movie, year: $s[0].year, lang: ($s[0].lang // "en"), title: $r[0].youtube.title, description: $r[0].youtube.description, tags: $r[0].youtube.tags, sources: $r[0].sources}
+             + $sl + (if $rev == "" then {} else {revisionOf: $rev} end) + $x' > body.json
+          mkdir -p rel && for f in final.mp4 story.json ranking.json; do bash pipeline/seal.sh enc "$d/$f" "rel/$f.enc"; done
+          gh release create "$tag" rel/final.mp4.enc rel/story.json.enc rel/ranking.json.enc --prerelease --title "$(jq -r .movie body.json): $(jq -r .title body.json)" --notes-file body.json
+          if [ -n "$REVISE" ]; then
+            gh release view "$REVISE" --json body -q .body | jq --arg n "$tag" '. + {replacedBy: $n}' > old.json
+            gh release edit "$REVISE" --notes-file old.json
+          fi
+      # Wachsende Bibliothek: bestandene Requisiten, gelernte Regeln und fertige Storys ins Repo, damit jeder spätere Lauf sie kennt
+      - name: Bibliothek speichern
+        if: always()
+        run: |
+          mkdir -p stories/auto
+          for f in runs/*/story.json; do [ -f "$f" ] && cp "$f" "stories/auto/$(basename "$(dirname "$f")").json"; done
+          git config user.name "library-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in video/story/gen video/three/gen agents/lessons stories/auto; do [ -e "$p" ] && git add "$p"; done
+          git diff --cached --quiet && exit 0
+          git commit -m "Bibliothek: neues Material aus Lauf ${{ github.run_id }}"
+          # -X theirs: bei Konflikten (z. B. zwei Läufe ergänzen agents/lessons) gewinnt dieser Lauf, damit die Story sicher ins Repo kommt
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep 10; done
+      # Öffentliches Repo: Artefakte sieht jeder angemeldete GitHub-Nutzer. Darum verschlüsselt (AES-256, Key im Secret VIDEO_KEY).
+      # Entpacken: bash pipeline/unpack.sh <ordner>. Ohne Key nur im privaten Repo unverschlüsselt, im öffentlichen gar nicht.
+      - name: Ergebnis verschlüsseln
+        if: always()
+        env:
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          shopt -s nullglob
+          mkdir -p enc
+          pack() { name=$1; shift
+            if [ -n "$VIDEO_KEY" ]; then tar czf - "$@" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:VIDEO_KEY -out "enc/$name.tar.gz.enc"
+            elif [ "$PRIVATE" = "true" ]; then tar czf "enc/$name.tar.gz" "$@"
+            else echo "::error::Secret VIDEO_KEY fehlt, im öffentlichen Repo wird $name nicht hochgeladen"; fi; }
+          files=(runs/*/final.mp4 runs/*/story.json runs/*/ranking.json runs/*/upload.md runs/*/factcheck.json video/story/gen/*.tsx out/gen-*.png data/ki-log.jsonl)
+          [ ${#files[@]} -gt 0 ] && pack video "${files[@]}"
+          [ -d runs ] && pack zwischenstand --exclude='runs/*/music' --exclude='runs/*/sfx' runs
+          ls -la enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video
+          path: enc/video.tar.gz*
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zwischenstand${{ needs.pick.outputs.slot && format('-{0}-slot{1}', needs.pick.outputs.date, needs.pick.outputs.slot) || '' }} # Plan-Läufe getrennt, damit kein Handlauf sie fortsetzt
+          path: enc/zwischenstand.tar.gz*
+          if-no-files-found: ignore
+          retention-days: 7
+      # Fehlgeschlagen: Lag es am KI-Kontingent (data/ki-pause, pipeline/ai.ts), bleibt die Reservierung und der Eintrag wird pausiert:
+      # Tag pause-… (nächster Start setzt mit dem Zwischenstand fort) und quota-<UTC-Zeit> (Verteiler wartet bis zum Reset).
+      # Sonst Reservierung lösen, damit ein späterer Lauf den Plan-Eintrag neu baut.
+      - name: Pausieren oder Reservierung lösen
+        if: (failure() || cancelled()) && needs.pick.outputs.claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAIM: ${{ needs.pick.outputs.claim }}
+          SLOT: ${{ needs.pick.outputs.slot }}
+        run: |
+          if [ -f data/ki-pause ]; then
+            echo "KI-Kontingent leer: $(cat data/ki-pause). Pausiert, geht nach dem Reset weiter."
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/pause-${CLAIM#claim-}-$SLOT" -f sha="$GITHUB_SHA" > /dev/null
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/quota-$(date -u +%Y%m%d%H%M)" -f sha="$GITHUB_SHA" > /dev/null || true
+          else gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$CLAIM"; fi
+      # Kette: nächstes Video nur, wenn es bei gleicher Dauer vor "bis" fertig wird
+      - name: Nächstes Video der Kette
+        if: success() && inputs.bis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIS: ${{ inputs.bis }}
+        run: |
+          now=$(date +%s); dur=$(( now - START ))
+          if [ $(( now + dur )) -lt "$(date -d "$BIS" +%s)" ]; then gh workflow run video.yml -f bis="$BIS" && echo "Nächstes gestartet (dieses dauerte $(( dur / 60 )) min)"
+          else echo "Ein weiteres ($(( dur / 60 )) min) wird nicht mehr vor $BIS fertig"; fi
