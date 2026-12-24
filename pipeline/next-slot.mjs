@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 const from = process.argv[2];
 const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
-const made = new Set(); // stories/auto zählt nicht: dort liegen auch Storys gescheiterter Läufe
+const made = new Set();
 for (const l of (process.env.BUILT ?? "").split(/\r?\n/)) if (l.includes(":")) made.add(norm(l.slice(0, l.indexOf(":"))));
 // Gleicher Film, auch wenn der Plan ihn kürzer nennt ("E.T." ↔ "E.T. the Extra-Terrestrial")
 const built = (f) => [...made].some((m) => m && (m === f || (f.length > 1 && m.startsWith(f)) || (m.length > 1 && f.startsWith(m))));
@@ -13,7 +13,7 @@ const year0 = +from.slice(0, 4);
 const rows = readFileSync("docs/IDEEN.md", "utf8").split(/\r?\n/).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()))
   .filter((c) => (c.length === 3 || c.length === 4) && /^\d\d\.\d\d\.$/.test(c[0]))
   .map((c) => c.length === 4 ? { date: c[0], time: c[1], film: c[2] } : { date: c[0], time: "", film: c[1] });
-// Slot n = n-ter Eintrag des Tages nach Zeit (wie auto.ts --slot); Zeit fehlt → zeiten[n-1]
+// Slot n = n-ter Eintrag des Tages nach Zeit (wie folge.ts --slot); Zeit fehlt → zeiten[n-1]
 const byDate = {};
 for (const r of rows) (byDate[r.date] ??= []).push(r);
 const out = [];

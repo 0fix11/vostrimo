@@ -5,7 +5,7 @@
 
 **Zielgruppe:** Jugendliche und junge Erwachsene weltweit, ohne Vorwissen, am Handy. Englisch, wenig Text. Nicht als Kinderkanal einstufen.
 
-**Mischung:** Am Anfang wechseln sich die Arten von Video zu Video ab (Rhythmus, Ton treffen, Gehör, Erraten). Der Analyst vergleicht sie, die beste Art kommt öfter, schwache seltener.
+**Mischung:** Die Arten wechseln sich von Video zu Video ab. Zum Start: Gehör (wer spielt schief? Katzen, Frösche) und Rhythmus (wer ist neben dem Takt? Pinguine). Der Analyst vergleicht sie, die beste Art kommt öfter, schwache seltener. Weitere Arten (Ton treffen, Erraten) kommen dazu, wenn die ersten laufen.
 
 **Nachfrage (YouTube-Suche, nur Shorts, je ~25 Treffer, 24.12.2026):**
 | Art | Bester | Median | ab 1 Mio. |
@@ -16,7 +16,7 @@
 | Hörtest, höherer Ton | 3,4 Mio. | 1 Tsd. | 2 |
 | Lied oder Fehler erraten | 66 Mio. | 2 Tsd. | 2 |
 
-**Regeln:** keine geschützten Lieder, nur eigene Musik oder gemeinfreie Melodien in eigener Aufnahme. Folgen müssen sich spürbar unterscheiden (Massenware-Regel). Motor für Geschichten passt nur teilweise.
+**Regeln:** keine geschützten Lieder, nur eigene Musik oder gemeinfreie Melodien in eigener Aufnahme. Folgen müssen sich spürbar unterscheiden (Massenware-Regel).
 
 ## 2. Vorbilder und was wir von ihnen lernen
 Ausgewertet am 24.12.2026: 5 Videos (4 von @eartraining.games, 1 von @trainyourmusicbrain), 413 Tsd. bis 2,7 Mio. Aufrufe. Der erste Account wirbt damit für seine App „Sine“. Links im Vault (`Vostrimo/Vorbilder.md`), Dateien lokal in `inbox/vorbilder/`.
@@ -48,9 +48,18 @@ Zahlen: 42–58 s (Rhythmus-Übung zum Mitklatschen nur 15 s), Tempo etwa 90–1
 - **Ablauf einer Runde (120 Schläge/min):** Frage ab Bild 1 → A bis D spielen je 4 Schläge → 3, 2, 1 (der Mond wird als Uhr verdeckt) → Nahaufnahme mit Auflösung („too low“) → die anderen lachen → richtig gespielt („In tune.“) → „Harder.“ und es wird Nacht.
 - **Ganzes Video (47 s):** drei Runden, jede schwerer und später in der Nacht: 65 Cent zu tief → 42 zu hoch → 25 zu tief („a hair low“). In der letzten Runde springt das Licht vor der Auflösung reihum.
 - **Taktgeber im Bild (ofix, 24.12.2026):** Jeden Schlag, den man hört, macht im Bild jemand, genau im Takt. Bei den Katzen haut der Nachbar im Dachfenster mit dem Pantoffel aufs Fensterbrett, beim Spielen, Runterzählen und Lichtspringen. Jede Folge bekommt ihren eigenen Taktgeber, der zur Geschichte passt, gut sichtbar in der Bildmitte (unten rechts liegen die YouTube-Knöpfe).
-- **Kleine Geschichte dazu:** Der Nachbar klopft von Runde zu Runde wütender. Am Ende spielen alle zusammen richtig, da wirft er den Pantoffel, und der Takt hört auf. Schlussfrage: „How many did you get? ? out of 3“.
+- **Orte und Taktgeber:**
+
+| Tiere | Ort | Taktgeber | Nebengeschichte bis zum Schluss |
+|---|---|---|---|
+| Katzen, Saxofon | Dach, Abend bis Nacht | Nachbar klopft mit dem Pantoffel | wirft den Pantoffel |
+| Pinguine, Trommel | Eisschollen, Polarlicht | Robbe klatscht | stapelt Fische auf dem Kopf, sie fliegen weg |
+| Frösche, Blockflöte | Teich, Sonnenuntergang | Specht hackt am Pfahl | Pfahl bricht, Specht landet auf einem Kopf |
+
+- **Kleine Geschichte dazu (Katzen):** Der Nachbar klopft von Runde zu Runde wütender. Am Ende spielen alle zusammen richtig, da wirft er den Pantoffel, und der Takt hört auf. Schlussfrage: „How many did you get? ? out of 3“.
 - **Jeder Hut hat seinen Gag beim falschen Ton:** Blume knickt ein, Schlafmütze rutscht über die Augen, Zylinder fliegt hoch.
-- **Eigene Anzeige:** Draht = richtiger Ton, Vogel = gespielter Ton, der Abstand ist echt (3,3 Pixel pro Cent). Blume auf dem Hut knickt beim falschen Ton ein.
+- **Anzeige beim Takt:** vier Wimpel an der Leine = richtige Schläge, Punkte darunter = gespielte Schläge, der Abstand ist echt („too late“, „a hair late“). Fehler: etwa 150 → 78 → 48 Millisekunden.
+- **Eigene Anzeige beim Ton:** Draht = richtiger Ton, Vogel = gespielter Ton, der Abstand ist echt (3,3 Pixel pro Cent). Blume auf dem Hut knickt beim falschen Ton ein.
 - **Fair bleiben:** Beim Vorspielen bewegen sich alle gleich, das Bild verrät die Lösung nie.
 
 ## 4. Maßstab
@@ -75,3 +84,4 @@ Zahlen: 42–58 s (Rhythmus-Übung zum Mitklatschen nur 15 s), Tempo etwa 90–1
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`), Codename fürs Repo: Vostrimo |
 | 2026-12-24 | Profilbild: Katze mit Kopfhörern, Saxofon und einer Note (Auswahl B von vier) |
 | 2026-12-24 | Erstes ganzes Video ist der Maßstab, dazu ein sichtbarer Taktgeber im Bild |
+| 2026-12-24 | Die Automatik baut Folgen ohne KI: Jede Folge wird ausgerechnet (andere Hüte, Melodien, Lösung, Texte). So kostet sie nichts vom geteilten KI-Kontingent und kann keine falschen Fakten erfinden. |

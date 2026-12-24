@@ -1,18 +1,25 @@
 # Ideen Vostrimo
 
-Gepflegt von `pipeline/weekplan.ts` (KI) und über die Freigabe-Seite. Aufbau nicht ändern: Die Automatik liest Überschriften, Tabelle und Karten genau so.
-Eine Karte heißt immer `### <Nr>. <Titel> (<Jahr>): <Untertitel>`, der Titel steht genauso in der Tabelle in der Spalte „Film“ (bei anderen Themen: der Titel des Videos).
+Gepflegt von `pipeline/plan.ts` (ohne KI) und über die Freigabe-Seite. Aufbau nicht ändern: Die Automatik liest Überschriften und Tabelle genau so.
+In der Spalte „Film“ steht der Name der Folge. Er bestimmt die Tierart (Katzen, Pinguine oder Frösche), alles andere wird ausgerechnet (`pipeline/folge.ts`).
+Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut ist.
 
 **Auswahlregeln**
-- _offen (Schritt 9): 4–6 Regeln, welche Themen gut sind und welche tabu_
-- Nichts doppelt, nichts, was schon auf einem anderen Kanal von ofix lief.
-- **Fertige Geschichten bleiben:** Einträge mit „Story von Hand fertig“ in der Spalte „Warum jetzt“ nie ersetzen oder verschieben.
+- Nie zweimal hintereinander dieselbe Tierart, pro Folge nur eine.
+- Was die Zuschauer länger ansehen, kommt öfter (höchstens doppelt so oft), sobald jede Tierart 3 ausgewertete Folgen hat.
+- Tabu: geschützte Lieder, bekannte Melodien, etwas, das schon auf einem anderen Kanal von ofix lief.
 
-## Plan (1 Video pro Tag; wird von pipeline/weekplan.ts gepflegt)
+## Plan (1 Video pro Tag, wird von pipeline/plan.ts aufgefüllt)
 
 | Datum | Zeit | Film | Warum jetzt |
 |---|---|---|---|
-
-## Ideenkarten
+| 25.12. | 18:00 | Folge 001 Katzen | Saxofon, einer spielt schief |
+| 26.12. | 18:00 | Folge 002 Pinguine | Trommel, einer ist neben dem Takt |
+| 27.12. | 18:00 | Folge 003 Frösche | Blockflöte, einer spielt schief |
+| 28.12. | 18:00 | Folge 004 Katzen | Saxofon, einer spielt schief |
+| 29.12. | 18:00 | Folge 005 Pinguine | Trommel, einer ist neben dem Takt |
+| 30.12. | 18:00 | Folge 006 Frösche | Blockflöte, einer spielt schief |
+| 31.12. | 18:00 | Folge 007 Katzen | Saxofon, einer spielt schief |
+| 01.01. | 18:00 | Folge 008 Pinguine | Trommel, einer ist neben dem Takt |
 
 ## Erledigt

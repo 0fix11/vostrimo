@@ -4,9 +4,10 @@ Aufruf: .venv-cb/Scripts/python -I pipeline/klang.py <aufgabe.json> <ziel.wav>  
 Aufgabe: {"tempo":112, "klang":"saxofon|floete|trommel", "pause":0.3, "puls":false, "phrase":[[schlag, midi, dauer, staerke], ...],
           "falsch":2, "fehler":[[note, cent, ms], ...]}   Alle spielen dieselbe Phrase, nur der Falsche bekommt die Fehler.
 Ganzes Video: {"tempo":120, "klang":"saxofon", "akkorde":[[midi, ...], ...], "finale":[[schlag, midi, dauer, staerke], ...],
-          "runden":[{"phrase":..., "falsch":..., "fehler":[[note, cent, 0]], "roulette":false}, ...]}
+          "runden":[{"phrase":..., "falsch":..., "fehler":[[note, cent, ms], ...], "roulette":false}, ...]}
+          Cent = schiefer Ton (die Auflösung hält diesen Ton), ms = neben dem Takt (die Auflösung spielt vier Schläge, der dritte sitzt daneben).
           Den Ablauf in Schlägen legt folge() fest, video/band/Folge.tsx liest ihn aus ziel.zeiten.json.
-shortcut: braucht assets-roh/vcsl (180 MB, nur lokal); für GitHub später die benutzten Töne gekürzt ins Repo legen.
+Die Aufnahmen liegen gekürzt in pipeline/toene (die ganze Sammlung nur lokal in assets-roh/vcsl).
 """
 import json, re, sys
 from functools import lru_cache
@@ -14,8 +15,8 @@ from pathlib import Path
 
 import librosa, numpy as np, pyloudnorm, soundfile as sf, soxr
 
-SR, ROH = 48000, Path(__file__).resolve().parent.parent / "assets-roh" / "vcsl"
-ORDNER = {"saxofon": ("Tenor Saxophone/Non-Vibrato", "*_vl3_*.wav"), "saxofon-kurz": ("Tenor Saxophone/Staccato", "*_vl2_*.wav"), "floete": ("Baroque Soprano Recorder/Sustain", "*.wav")}
+SR, ROH = 48000, Path(__file__).resolve().parent / "toene"
+ORDNER = {"saxofon": ("Tenor Saxophone/Non-Vibrato", "*_vl3_*.flac"), "saxofon-kurz": ("Tenor Saxophone/Staccato", "*_vl2_*.flac"), "floete": ("Baroque Soprano Recorder/Sustain", "*.flac")}
 db = lambda x: 10 ** (x / 20)
 lade = lru_cache(None)(lambda p: (lambda x, sr: (x.mean(1), sr))(*sf.read(p, always_2d=True)))
 
@@ -41,36 +42,43 @@ def toene(art):
 def ton(klang, midi, dauer, staerke, cent):
     art = "saxofon-kurz" if klang == "saxofon" and dauer < 0.3 else klang
     p, f0 = toene(art)[min(toene(art), key=lambda m: abs(m - midi))]
-    x, sr = lade(p); x = soxr.resample(x, sr * librosa.midi_to_hz(midi + cent / 100) / f0, SR)
-    a = max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * 0.1)) - int(0.006 * SR)); n = int((dauer + 0.07) * SR)
-    x = x[a:a + n].copy(); aus = min(len(x), int(0.08 * SR)); x[-aus:] *= np.cos(np.linspace(0, np.pi / 2, aus)) ** 2; x[:200] *= np.linspace(0, 1, 200)
+    roh, sr = lade(p); hz = librosa.midi_to_hz(midi + cent / 100)
+    for _ in range(2):  # Der Anfang eines Tons sitzt oft etwas tiefer: genau den gespielten Teil nachstimmen, sonst klingen kurze Töne unsauber
+        x = soxr.resample(roh, sr * hz / f0, SR); a = max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * 0.1)) - int(0.006 * SR)); x = x[a:a + int((dauer + 0.07) * SR)]
+        if dauer <= 0.25: break
+        f0 *= hoehe(x[int(0.096 * SR):int((dauer - 0.004) * SR)], SR, hz) / hz
+    x = x.copy(); aus = min(len(x), int(0.08 * SR)); x[-aus:] *= np.cos(np.linspace(0, np.pi / 2, aus)) ** 2; x[:200] *= np.linspace(0, 1, 200)
     return x / (np.sqrt(np.mean(x[: int(0.4 * SR)] ** 2)) + 1e-9) * db(-20) * staerke
 
 
 def schlag(staerke, i, muster=None):
     """Trommel: laute Schläge nehmen kräftig gespielte Aufnahmen, gleiche Schläge wechseln die Aufnahme ab."""
     muster = muster or ("low_sn_Main_vl3" if staerke > 0.7 else "low_sn_Main_vl2")
-    d = sorted((ROH / "Snare Drum, Rope Tension").rglob(f"*{muster}*.wav")) or sorted((ROH / "Struck Membranophones").rglob(f"*{muster}*.wav"))
+    d = sorted((ROH / "Snare Drum, Rope Tension").rglob(f"*{muster}*.flac")) or sorted((ROH / "Struck Membranophones").rglob(f"*{muster}*.flac"))
     x, sr = lade(d[i % len(d)]); x = soxr.resample(x, sr, SR); a = max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * 0.1)) - 48)
     x = x[a:a + int(0.9 * SR)].copy(); x *= np.exp(-np.arange(len(x)) / SR * 3); return x / np.abs(x).max() * db(-6) * staerke
 
 
 def folge(a):
     """Legt den Ablauf eines ganzen Videos fest (alles in Schlägen) und ergänzt die Töne zwischen den Runden."""
-    start, klick, kl = 2, "trommel:sidestick_Main_vl2_rr1", a["klang"]; x = a["extra"] = []; a["groove"] = []
+    start, klick, kl, s = 2, "trommel:sidestick_Main_vl2_rr1", a["klang"], 60 / a["tempo"]; x = a["extra"] = []; a["groove"] = []
     for i, r in enumerate(a["runden"]):
-        r.update(start=start, raster=4, raten=start + 16, aufloesung=start + (22 if r.get("roulette") else 20)); auf = r["aufloesung"]; r["ende"] = auf + 5.5
-        a["groove"].append([start if i else 0, start + 16]); (n, cent, _), = r["fehler"]; midi = r["phrase"][n][1]
+        n, cent, ms = r["fehler"][0]; takt = ms != 0; R = r["richtig"] = 5 if takt else 3  # Schläge von der Auflösung bis zur richtigen Fassung
+        r.update(start=start, raster=4, raten=start + 16, aufloesung=start + (22 if r.get("roulette") else 20)); auf = r["aufloesung"]; r["ende"] = auf + R + 2.5
+        a["groove"].append([start if i else 0, start + 16]); midi = r["phrase"][n][1]
         x += [[r["raten"] + k, klick, 0, 0, 0.5, 0] for k in (1, 2, 3)] + [[auf - k / 2, klick, 0, 0, 0.6, 0] for k in (4, 3, 2, 1) if r.get("roulette")] + [[auf, "datei:pop.wav", 0, 0, 0.7, 0]]
-        # erst schief, dann richtig; leise darunter der richtige Ton (der Draht summt), so hört man die Reibung
-        x += [[auf + 0.5, kl, midi, 1.9, 1, cent], [auf + 0.5, kl, midi, 1.9, 0.4, 0], [auf + 3, kl, midi, 2, 1, 0], [auf + 3, kl, midi, 2, 0.4, 0]]
+        if takt:  # vier Schläge gegen den Taktgeber, der dritte daneben, dann alle vier genau
+            x += [[auf + v + k / 2, klick, 0, 0, 0.5, 0] for v in (0.5, R) for k in range(4)]
+            x += [[auf + v + k / 2 + (ms / 1000 / s if k == 2 and v < 1 else 0), kl, midi, 0.4, 1 if k == 2 else 0.75, 0] for v in (0.5, R) for k in range(4)]
+        else:  # erst schief, dann richtig; leise darunter der richtige Ton (der Draht summt), so hört man die Reibung
+            x += [[auf + 0.5, kl, midi, 1.9, 1, cent], [auf + 0.5, kl, midi, 1.9, 0.4, 0], [auf + R, kl, midi, 2, 1, 0], [auf + R, kl, midi, 2, 0.4, 0]]
         if i + 1 < len(a["runden"]):
             x += [[r["ende"], "trommel:low_sn_Main_vl3", 0, 0, 0.7, 0], [r["ende"] + 0.5, "trommel:low_sn_Main_vl3", 0, 0, 0.8, 0]] + [[r["ende"] + 0.5, kl, m, 1.5, 0.6, 0] for m in a["akkorde"][i % len(a["akkorde"])]]
-        else: x += [[auf + 2 + k, klick, 0, 0, 0.6, 0] for k in (0, 0.5)]  # letzte Runde: der Taktgeber klopft in die Nahaufnahme
-        start = auf + 8
+        else: x += [[auf + R - 1 + k, klick, 0, 0, 0.6, 0] for k in (0, 0.5)]  # letzte Runde: der Taktgeber klopft in die Nahaufnahme
+        start = auf + R + 5
     e = a["schluss"] = a["runden"][-1]["ende"]; a["laenge"] = e + 8.5
     x += [[e + 0.5 + b, kl, m, d, st, 0] for b, m, d, st in a["finale"]] + [[e + 0.5 + b, "trommel:low_sn_Main_vl2", 0, 0, 0.5, 0] for b in (0, 1, 2)]
-    x += [[e + 4.3, "datei:swoosh.wav", 0, 0, 0.6, 0], [e + 5, "datei:thud.wav", 0, 0, 1, 0], [e + 7.2, "datei:button.wav", 0, 0, 0.7, 0]]
+    x += [[e + 4.3, "datei:swoosh.wav", 0, 0, 0.6, 0], [e + 5, "datei:thud.wav", 0, 0, 1, 0], [e + 7.2, a.get("schlusston", "datei:button.wav"), 0, 0, 0.7, 0]]
     a["klopf"] = sorted({b for g in a["groove"] for b in range(*g)} | {q[0] for q in x if q[1].startswith("trommel:")})  # jeder Schlag, den im Bild jemand macht
 
 
@@ -131,5 +139,5 @@ def pruefe(a, trocken, runden):
 
 if __name__ == "__main__":
     a = json.loads(Path(sys.argv[1]).read_text("utf8")); mix, trocken, runden = spiele(a); ab = pruefe(a, trocken, runden); ziel = Path(sys.argv[2])
-    sf.write(ziel, mix, SR, subtype="PCM_16"); ziel.with_suffix(".zeiten.json").write_text(json.dumps({"dauer": round(len(mix) / SR, 3), "tempo": a["tempo"], "schluss": a.get("schluss"), "finale": a.get("finale"), "klopf": a.get("klopf"), "runden": [{k: r[k] for k in ("start", "raten", "aufloesung", "ende", "spieler", "falsch", "phrase", "fehler") if k in r} for r in runden]}))
+    sf.write(ziel, mix, SR, subtype="PCM_16"); ziel.with_suffix(".zeiten.json").write_text(json.dumps({"dauer": round(len(mix) / SR, 3), "tempo": a["tempo"], "schluss": a.get("schluss"), "finale": a.get("finale"), "klopf": a.get("klopf"), "runden": [{k: r[k] for k in ("start", "raten", "aufloesung", "richtig", "ende", "spieler", "falsch", "phrase", "fehler") if k in r} for r in runden]}))
     print(f"{ziel.name}: {len(mix) / SR:.1f} s, {pyloudnorm.Meter(SR).integrated_loudness(mix):.1f} LUFS, Spitze {20 * np.log10(np.abs(mix).max()):.1f} dB, größte ungewollte Abweichung {ab:.1f}")

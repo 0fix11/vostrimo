@@ -1,3 +1,3 @@
 # Vostrimo
 
-Automatische Pipeline für YouTube Shorts: Idee, Skript mit Faktencheck, Stimme, Bild (Remotion), Schnitt, Ton und Upload nach Freigabe. Läuft über GitHub Actions. Videos in Releases und Artefakten sind verschlüsselt.
+Baut Musik-Rätsel als kurze Hochformat-Videos: rechnet jede Folge aus, spielt den Ton mit echten Instrumenten (VCSL, CC0), misst ihn nach und zeichnet das Bild mit Remotion. Läuft über GitHub Actions, ohne KI. Videos, Titel und Zahlen in Releases und Dateien sind verschlüsselt.

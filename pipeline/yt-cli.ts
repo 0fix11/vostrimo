@@ -1,9 +1,11 @@
 // npm run yt:login            einmaliger Login
 // npm run yt:whoami           zeigt, auf welchen Kanal hochgeladen wird
 // npm run yt:upload -- <run-ordner> [private|unlisted|public|<Zeit, z. B. 2026-12-09T21:00+01:00>]
-// npx tsx pipeline/yt-cli.ts schedule <video-id> <Zeit|private>   Termin ändern oder stoppen (upload.yml)
-import { existsSync, readFileSync } from "node:fs";
+// npx tsx pipeline/yt-cli.ts schedule <body.json> <Zeit|private>   Termin ändern oder stoppen (upload.yml), Video-ID aus dem Feld „geheim“
+// Titel, Link und Video-ID nie ausgeben: Die Lauf-Protokolle sind öffentlich. upload legt sie in <run-ordner>/youtube.json ab.
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { lies } from "./geheim.ts";
 import { login, schedule, upload, whoami } from "./youtube.ts";
 
 const [cmd, runDir, privacy = "private"] = process.argv.slice(2);
@@ -14,17 +16,15 @@ else if (cmd === "upload") {
   const r = JSON.parse(readFileSync(path.join(runDir, "ranking.json"), "utf8"));
   if (/hypnocash|vostrimo/i.test(JSON.stringify(r.youtube))) throw new Error("Codename in Metadaten!");
   if (r.youtube.title.length > 100) throw new Error("Titel über 100 Zeichen (YouTube-Grenze)");
-  const storyFile = path.join(runDir, "story.json");
-  const lang = existsSync(storyFile) ? JSON.parse(readFileSync(storyFile, "utf8")).lang ?? "en" : undefined;
-  const desc = `${r.youtube.description}\n\n${lang === "de" ? "Quellen" : "Sources"}:\n${r.sources.map((s: string) => "- " + s).join("\n")}`;
   const publishAt = /^\d{4}-/.test(privacy) ? new Date(privacy).toISOString() : undefined;
-  const id = await upload({ lang, publishAt,
-    file: path.join(runDir, "final.mp4"), title: r.youtube.title, description: desc,
+  const id = await upload({ lang: "en", publishAt,
+    file: path.join(runDir, "final.mp4"), title: r.youtube.title, description: r.youtube.description,
     tags: r.youtube.tags, privacy: privacy as any,
   });
-  console.log(`Hochgeladen (${privacy}): https://youtube.com/shorts/${id}`);
+  writeFileSync(path.join(runDir, "youtube.json"), JSON.stringify({ id, url: `https://youtube.com/shorts/${id}` }));
+  console.log(`Hochgeladen (${privacy})`);
 } else if (cmd === "schedule") {
-  const at = /^\d{4}-/.test(privacy) ? new Date(privacy).toISOString() : undefined; // hier: runDir = Video-ID
-  await schedule(runDir, at);
+  const at = /^\d{4}-/.test(privacy) ? new Date(privacy).toISOString() : undefined; // hier: runDir = body.json
+  await schedule(lies(runDir).youtube.id, at);
   console.log(at ? `Neuer Termin: ${at}` : "Gestoppt, bleibt privat.");
-} else console.log("Befehle: login | whoami | upload <run-ordner> [private|unlisted|public] | schedule <video-id> <Zeit|private>");
+} else console.log("Befehle: login | whoami | upload <run-ordner> [private|unlisted|public] | schedule <body.json> <Zeit|private>");

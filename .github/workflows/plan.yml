@@ -1,16 +1,9 @@
-# Ideengeber ohne Claude (pipeline/weekplan.ts): sonntags den Plan für die nächste Woche (14 Videos + Ideenkarten),
-# täglich nach dem Analyst die noch nicht gebauten Einträge der laufenden Woche nachbessern. Ergebnis: Commit auf docs/IDEEN.md.
+# Füllt den Plan in docs/IDEEN.md jeden Tag auf 8 Tage auf, ohne KI (pipeline/plan.ts), nach dem Analyst.
 name: Wochenplan
 on:
   schedule:
-    - cron: "0 9 * * 0"  # Sonntag 10:00 bei uns: Plan für nächste Woche
-    - cron: "30 6 * * *" # täglich 07:30 bei uns, nach dem Analyst (07:00): nachbessern
+    - cron: "30 6 * * *"
   workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        description: "week = Plan für nächste Woche, adjust = laufende Woche nachbessern"
-        options: [week, adjust]
 
 permissions:
   contents: write
@@ -20,29 +13,20 @@ concurrency: { group: wochenplan, cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    env:
-      MODE: ${{ github.event.inputs.mode || (github.event.schedule == '0 9 * * 0' && 'week') || 'adjust' }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Planen
+      - name: Planen und speichern
         env:
-          TZ: Europe/Vienna
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
         run: |
-          git pull --rebase # neueste Analyst-Rückmeldung
-          if [ "$MODE" = week ]; then npx tsx pipeline/weekplan.ts; else npx tsx pipeline/weekplan.ts --adjust; fi
-      - name: Ergebnis speichern
-        run: |
+          git pull -q --rebase
+          npx tsx pipeline/plan.ts
           git config user.name "plan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/IDEEN.md
-          git diff --cached --quiet && exit 0
-          git commit -m "Wochenplan ($MODE) $(date +%F)"
-          git pull --rebase && git push
+          git diff --quiet docs/IDEEN.md && exit 0
+          git commit -qm "Wochenplan $(date +%F)" docs/IDEEN.md
+          git pull -q --rebase && git push -q

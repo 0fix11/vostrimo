@@ -1,4 +1,4 @@
-import type { Musiker, Tier } from "./Band";
+import type { Hut, Musiker, Tier } from "./Band";
 export const BESETZUNG: Record<Tier, Musiker[]> = {
   katze: [
     { hut: "schlafmuetze", kleid: ["#e6dfd0", "#c3b8a2"], streifen: "#5b83a6", lid: [0, 0], mund: "laecheln" },
@@ -13,9 +13,11 @@ export const BESETZUNG: Record<Tier, Musiker[]> = {
     { hut: "uschanka", kleid: ["#343b58", "#262c45"], schal: ["#5d6b52", "#475340"], lid: [1, 1], mund: "laecheln" },
   ],
   frosch: [
-    { hut: "krone", kleid: ["#8c3f4c", "#6a2c38"], fliege: "#dcae4a", lid: [0.26, 0], mund: "grinsen" },
+    { hut: "krone", kleid: ["#8c3f4c", "#6a2c38"], fliege: "#dcae4a", lid: [0, 0], mund: "grinsen" },
     { hut: "koch", kleid: ["#f4efe4", "#d3cab8"], schal: ["#b5483f", "#8b372d"], lid: [1, 1], mund: "laecheln" },
     { hut: "seerose", kleid: ["#88a255", "#69833d"], lid: [0.1, 0.1], mund: "laecheln" },
     { hut: "kapitaen", kleid: ["#e6dfd0", "#c3b8a2"], streifen: "#2f3f5e", lid: [0.1, 0.1], mund: "laecheln" },
   ],
 };
+/** Jeder Hut kommt mit seiner Kleidung und passt auf jede Tierart (so ist jede Folge anders besetzt) */
+export const mitHut = (h: Hut): Musiker => Object.values(BESETZUNG).flat().find((m) => m.hut === h)!;

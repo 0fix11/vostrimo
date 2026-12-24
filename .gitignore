@@ -6,16 +6,12 @@ inbox/*
 out/
 *.log
 secrets/
-.venv-tts/
-.venv-chatterbox/
-.venv-cb/
+
 .venv*
 .claude/settings.local.json
-data/ki-log.jsonl
+__pycache__/
 # Fremd-Skills mit eigener Lizenz, lokal installiert (skills-lock.json), nicht im öffentlichen Repo
 .claude/skills/
-freigabe/.dev.vars
-freigabe/.wrangler/
 
 # Rohaufnahmen (VCSL, CC0) und Schrift, groß, nur lokal
 assets-roh/

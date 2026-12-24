@@ -1,5 +1,6 @@
 # Nach der Freigabe: Video aus dem Release (review-<lauf>) zu YouTube hochladen und planen, Termin ändern oder stoppen.
-# Startet die Freigabe-Seite (docs/FREIGABE-SEITE.md). Von Hand: GitHub > Actions > "Video hochladen" > Run workflow.
+# Startet die Freigabe-Seite. Von Hand: GitHub > Actions > "Video hochladen" > Run workflow.
+# Titel, Link und Video-ID stehen nur verschlüsselt im Release (Feld „geheim“) und nie im Protokoll: beides ist öffentlich.
 name: Video hochladen
 run-name: ${{ inputs.action }} ${{ inputs.tag }}
 on:
@@ -34,6 +35,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
       PUBLISH_AT: ${{ inputs.publish_at }}
+      VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,41 +50,39 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET" > secrets/client_secret.json
           printf '%s' "$YT_TOKEN" > secrets/youtube-token.json
       - name: Daten aus dem Release
-        run: gh release view "$TAG" --json body -q .body > body.json && jq . body.json
+        run: gh release view "$TAG" --json body -q .body > body.json
       - name: Hochladen
         if: inputs.action == 'upload'
-        shell: bash
-        env:
-          VIDEO_KEY: ${{ secrets.VIDEO_KEY }}
+        shell: bash # mit pipefail: Fällt die Abfrage auf Doppelte aus, wird nicht hochgeladen
         run: |
-          if jq -e .youtube body.json > /dev/null; then echo "Schon hochgeladen: $(jq -r .youtube.url body.json)"; exit 1; fi
+          if jq -e .youtube body.json > /dev/null; then echo "Schon hochgeladen"; exit 1; fi
           # Kein Film zweimal: andere Version desselben Films schon geplant oder veröffentlicht?
           other=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -r --arg t "$TAG" --slurpfile me body.json '
             def key: "\(.movie // "" | ascii_downcase | gsub("[^a-z0-9]"; ""))-\(.year)";
-            [.[] | select((.tag_name | startswith("review-")) and .tag_name != $t) | .body | fromjson? | select(.movie and .youtube.publishAt and key == ($me[0] | key)) | .youtube.url][0] // empty')
-          if [ -n "$other" ]; then echo "::error::Dieser Film ist schon geplant oder veröffentlicht: $other"; exit 1; fi
+            [.[] | select((.tag_name | startswith("review-")) and .tag_name != $t) | .body | fromjson? | select(.movie and .youtube.publishAt and key == ($me[0] | key)) | .youtube.publishAt][0] // empty')
+          if [ -n "$other" ]; then echo "::error::Diese Folge ist schon geplant oder veröffentlicht ($other)"; exit 1; fi
           mkdir -p "runs/$TAG" && gh release download "$TAG" -D "runs/$TAG" -p '*.enc'
           for f in runs/$TAG/*.enc; do bash pipeline/seal.sh dec "$f" "${f%.enc}"; done
-          npx tsx pipeline/yt-cli.ts upload "runs/$TAG" "$PUBLISH_AT" | tee up.log
-          id=$(grep -o 'shorts/[A-Za-z0-9_-]*' up.log | head -1 | cut -d/ -f2)
-          [ -n "$id" ]
-          jq --arg id "$id" --arg at "$PUBLISH_AT" '. + {youtube: {id: $id, url: ("https://youtube.com/shorts/" + $id), publishAt: $at}}' body.json > new.json
+          npx tsx pipeline/yt-cli.ts upload "runs/$TAG" "$PUBLISH_AT" # schreibt youtube.json (id, url)
+          jq '{youtube: .}' "runs/$TAG/youtube.json" > dazu.json
+          jq -n --arg at "$PUBLISH_AT" '{publishAt: $at}' > neu.json
       - name: Termin ändern oder stoppen
         if: inputs.action != 'upload'
         run: |
-          id=$(jq -r '.youtube.id // empty' body.json)
-          if [ -z "$id" ]; then echo "Noch nicht hochgeladen"; exit 1; fi
-          npx tsx pipeline/yt-cli.ts schedule "$id" "$PUBLISH_AT"
-          jq --arg at "$PUBLISH_AT" '.youtube.publishAt = (if $at == "private" then null else $at end)' body.json > new.json
+          if ! jq -e .youtube body.json > /dev/null; then echo "Noch nicht hochgeladen"; exit 1; fi
+          npx tsx pipeline/yt-cli.ts schedule body.json "$PUBLISH_AT"
+          echo '{}' > dazu.json
+          jq -n --arg at "$PUBLISH_AT" '{publishAt: (if $at == "private" then null else $at end)}' > neu.json
       - name: Ergebnis an die Freigabe-Seite
         run: | # Stand frisch holen: der Plan kann den Eintrag inzwischen verschoben haben
-          gh release view "$TAG" --json body -q .body | jq --slurpfile n new.json '. + {youtube: $n[0].youtube}' > body-neu.json
-          gh release edit "$TAG" --notes-file body-neu.json
+          gh release view "$TAG" --json body -q .body | jq --slurpfile n neu.json '. + {youtube: $n[0]}' > body-neu.json
+          npx tsx pipeline/geheim.ts dazu body-neu.json dazu.json
+          gh release edit "$TAG" --notes-file body-neu.json > /dev/null
       - name: In docs/IDEEN.md unter Erledigt eintragen
         if: inputs.action == 'upload'
         run: |
-          movie="$(jq -r .movie body.json) ($(jq -r .year body.json))"
-          echo "- $(TZ=Europe/Vienna date -d "$PUBLISH_AT" '+%d.%m. %H:%M'): $movie → $(jq -r .youtube.url new.json)" >> docs/IDEEN.md
+          movie="$(jq -r .movie body.json)"
+          echo "- $(TZ=Europe/Vienna date -d "$PUBLISH_AT" '+%d.%m. %H:%M'): $movie" >> docs/IDEEN.md
           git config user.name "upload-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "Erledigt: $movie" docs/IDEEN.md

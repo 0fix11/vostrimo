@@ -1,0 +1,6 @@
+# Ton (pipeline/klang.py), gleiche Fassungen wie auf dem PC
+librosa==0.11.0
+numpy==1.26.4
+pyloudnorm==0.2.0
+soundfile==0.14.0
+soxr==1.2.0

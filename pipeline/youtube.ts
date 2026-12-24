@@ -5,6 +5,9 @@ import { exec } from "node:child_process";
 import { OAuth2Client } from "google-auth-library";
 import { youtube } from "@googleapis/youtube";
 
+// Fehler von Google enthalten Titel, Video-IDs und Adressen. Lauf-Protokolle auf GitHub sind öffentlich: dort nur Code und Grund zeigen
+if (process.env.CI) process.on("uncaughtException", (e: any) => { console.error(e?.response ? `YouTube-Fehler ${e.response.status}: ${e.response.data?.error?.errors?.[0]?.reason ?? e.response.data?.error?.status ?? e.response.data?.error ?? "?"}` : `Fehler: ${e?.message}`); process.exit(1); });
+
 const SECRET = "secrets/client_secret.json";
 const TOKEN = "secrets/youtube-token.json";
 const SCOPES = [
@@ -61,7 +64,7 @@ export async function whoami() {
 export async function schedule(id: string, publishAt?: string) {
   const yt = authed();
   const s = (await yt.videos.list({ part: ["status"], id: [id] })).data.items?.[0]?.status;
-  if (!s) throw new Error(`Video ${id} nicht gefunden`);
+  if (!s) throw new Error("Video nicht gefunden");
   if (s.privacyStatus === "public") throw new Error("Das Video ist schon öffentlich.");
   await yt.videos.update({
     part: ["status"],
@@ -81,7 +84,7 @@ export async function upload(opts: {
     part: ["snippet", "status"],
     requestBody: {
       snippet: {
-        title: opts.title, description: opts.description, tags: opts.tags, categoryId: "1",
+        title: opts.title, description: opts.description, tags: opts.tags, categoryId: "24",
         ...(opts.lang ? { defaultLanguage: opts.lang, defaultAudioLanguage: opts.lang } : {}), // Sprache für Suche und Untertitel
       },
       status: {
