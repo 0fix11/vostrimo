@@ -27,7 +27,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
 
 ## Offen / wartet auf
-- **Freigabe-Seite neu hochladen (vor Schritt 10, nur mit ofix' Ja):** Sie muss Titel, Links und Zahlen dieses Kanals entschlüsseln. Änderung liegt in `C:/Claude/Hypnocash/freigabe/worker.js` (Funktion `offen`), geprüft, noch nicht hochgeladen. Bis dahin zeigt sie Videos ohne Titel.
-- Schritt 10: `gh workflow run video.yml -R 0fix11/vostrimo -f date=<TT.MM.> -f slot=1` (nächster freier Plan-Eintrag), danach streng prüfen.
+- **Schritt 10, wartet auf ofix:** Folge 001 (25.12., 18:00) und Folge 002 (25.12., 22:00) sind auf GitHub gebaut (je rund 4 Minuten), geprüft und liegen auf der Freigabe-Seite. ofix sieht sie an und gibt frei. Danach prüfen, ob sie pünktlich online gingen (`upload.yml` läuft dabei zum ersten Mal), dann abhaken.
+- Schritt 11 erst nach ofix' Ja: Die Produktion ist noch aus, ab dem 26.12. entsteht nichts von allein.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Maßstab nachbauen: Aufgabe `stories/runden/katzen-dach.json`. Probefolge auf dem PC (etwa 90 s): `npx tsx pipeline/folge.ts --film "Folge 001 Katzen" --run runs/probe`.

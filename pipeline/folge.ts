@@ -97,7 +97,7 @@ if (process.argv[1]?.endsWith("folge.ts")) {
   if (arg("nur") === "ton") process.exit(0);
   datei("props.json", { z: JSON.parse(readFileSync(`${dir}/ton.zeiten.json`, "utf8")), aufgabe: a });
   remotion("render", "video/index.ts", "Folge", `${dir}/bild.mp4`, `--props=${dir}/props.json`, "--muted", "--codec=h264", "--crf=18", `--concurrency=${process.env.CI ? "100%" : "50%"}`, "--log=error");
-  remotion("ffmpeg", "-v", "error", "-y", "-i", `${dir}/bild.mp4`, "-i", `${dir}/ton.wav`, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", `${dir}/final.mp4`);
+  remotion("ffmpeg", "-v", "error", "-y", "-i", `${dir}/bild.mp4`, "-i", `${dir}/ton.wav`, "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", `${dir}/final.mp4`);
   rmSync(`${dir}/bild.mp4`);
   // YouTube-Texte: verschlüsselt im Repo, offen nur in secrets/texte.json
   const T = lies("config/texte.json")[a.runden[0].fehler[0][2] ? "Takt" : "Ton"], fuell = (s: string) => s.replaceAll("{eins}", art.eins).replaceAll("{viele}", art.viele);
