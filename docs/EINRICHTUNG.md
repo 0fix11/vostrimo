@@ -25,9 +25,11 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Drei Stil-Entwürfe abgelehnt („alle 3 kacke“): glänzend mit Babyaugen, dicke Ränder mit Knopfaugen, Bastelkarton. Maßstab bleibt Vorbild 5 („Genau sowas“). |
 | 2026-12-24 | Stil bestätigt („Ist gut“), Gesichter fröhlich statt müde („schaun traurig aus“ → „passt“). |
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
+| 2026-12-25 | Zwei Folgen pro Tag, 18:00 und 22:00 Uhr, online erst nach der Freigabe. |
+| 2026-12-25 | Notiz zu Folge 001: Die Melodie der einfachsten Runde soll schön klingen, und in Runde 1 darf nie A falsch sein. |
 
 ## Offen / wartet auf
-- **Schritt 10, wartet auf ofix:** Folge 001 (25.12., 18:00) und Folge 002 (25.12., 22:00) sind auf GitHub gebaut (je rund 4 Minuten), geprüft und liegen auf der Freigabe-Seite. ofix sieht sie an und gibt frei. Danach prüfen, ob sie pünktlich online gingen (`upload.yml` läuft dabei zum ersten Mal), dann abhaken.
-- Schritt 11 erst nach ofix' Ja: Die Produktion ist noch aus, ab dem 26.12. entsteht nichts von allein.
+- **Schritt 10:** Folge 002 Pinguine ist freigegeben und hochgeladen (geplant 25.12., 19:00, so von ofix gewählt). Folge 001 Katzen wurde nach ofix' Notiz neu gebaut (schönere Melodie, Runde 1 nie A) und wartet auf die Freigabe. Abhaken, wenn die erste Folge pünktlich online ging.
+- **Schritt 11:** eingeschaltet am 25.12.2026: zwei Folgen pro Tag, 18:00 und 22:00, zwei Tage Vorrat (`config/schedule.json`). Abhaken, wenn die Produktion einmal von selbst nach Zeitplan gestartet ist (`gh run list -R 0fix11/vostrimo -w nightly.yml --json event`).
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Maßstab nachbauen: Aufgabe `stories/runden/katzen-dach.json`. Probefolge auf dem PC (etwa 90 s): `npx tsx pipeline/folge.ts --film "Folge 001 Katzen" --run runs/probe`.
