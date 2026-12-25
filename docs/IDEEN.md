@@ -25,3 +25,4 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 02.01. | 18:00 | Folge 010 Katzen | Saxofon, einer spielt schief |
 
 ## Erledigt
+- 25.12. 19:00: Folge 002 Pinguine
