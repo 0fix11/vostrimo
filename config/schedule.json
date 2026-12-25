@@ -1,8 +1,10 @@
 {
-  "_hinweis": "Sendezeiten pro Tag. ketten = wie viele Videos gleichzeitig gebaut werden (0 = Produktion aus).",
+  "_hinweis": "Sendezeiten pro Tag. ketten = wie viele Videos gleichzeitig gebaut werden (0 = Produktion aus). vorrat = wie viele Tage im Voraus gebaut wird.",
   "zeitzone": "Europe/Vienna",
   "zeiten": [
-    "18:00"
+    "18:00",
+    "22:00"
   ],
-  "ketten": 0
+  "ketten": 1,
+  "vorrat": 2
 }

@@ -85,3 +85,5 @@ Zahlen: 42–58 s (Rhythmus-Übung zum Mitklatschen nur 15 s), Tempo etwa 90–1
 | 2026-12-24 | Profilbild: Katze mit Kopfhörern, Saxofon und einer Note (Auswahl B von vier) |
 | 2026-12-24 | Erstes ganzes Video ist der Maßstab, dazu ein sichtbarer Taktgeber im Bild |
 | 2026-12-24 | Die Automatik baut Folgen ohne KI: Jede Folge wird ausgerechnet (andere Hüte, Melodien, Lösung, Texte). So kostet sie nichts vom geteilten KI-Kontingent und kann keine falschen Fakten erfinden. |
+| 2026-12-25 | Zwei Folgen pro Tag, 18:00 und 22:00 Uhr, online erst nach ofix' Freigabe (ofix). Gebaut wird höchstens zwei Tage voraus, damit Notizen gleich wirken. |
+| 2026-12-25 | Runde 1 hat nie A als Lösung (erst einmal richtig hören, dann versteht man das Prinzip). Melodien sind von Hand geschrieben: kleine Schritte, Ende auf einem Ruheton (ofix: die gewürfelte Melodie in Runde 1 war nicht schön). |

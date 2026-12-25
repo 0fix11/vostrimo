@@ -16,13 +16,21 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 25.12. | 18:00 | Folge 001 Katzen | Saxofon, einer spielt schief |
 | 25.12. | 22:00 | Folge 002 Pinguine | Trommel, einer ist neben dem Takt |
 | 26.12. | 18:00 | Folge 003 Frösche | Blockflöte, einer spielt schief |
-| 27.12. | 18:00 | Folge 004 Katzen | Saxofon, einer spielt schief |
-| 28.12. | 18:00 | Folge 005 Pinguine | Trommel, einer ist neben dem Takt |
-| 29.12. | 18:00 | Folge 006 Frösche | Blockflöte, einer spielt schief |
-| 30.12. | 18:00 | Folge 007 Katzen | Saxofon, einer spielt schief |
-| 31.12. | 18:00 | Folge 008 Pinguine | Trommel, einer ist neben dem Takt |
-| 01.01. | 18:00 | Folge 009 Frösche | Blockflöte, einer spielt schief |
-| 02.01. | 18:00 | Folge 010 Katzen | Saxofon, einer spielt schief |
+| 26.12. | 22:00 | Folge 004 Katzen | Saxofon, einer spielt schief |
+| 27.12. | 18:00 | Folge 005 Pinguine | Trommel, einer ist neben dem Takt |
+| 27.12. | 22:00 | Folge 006 Frösche | Blockflöte, einer spielt schief |
+| 28.12. | 18:00 | Folge 007 Katzen | Saxofon, einer spielt schief |
+| 28.12. | 22:00 | Folge 008 Pinguine | Trommel, einer ist neben dem Takt |
+| 29.12. | 18:00 | Folge 009 Frösche | Blockflöte, einer spielt schief |
+| 29.12. | 22:00 | Folge 010 Katzen | Saxofon, einer spielt schief |
+| 30.12. | 18:00 | Folge 011 Pinguine | Trommel, einer ist neben dem Takt |
+| 30.12. | 22:00 | Folge 012 Frösche | Blockflöte, einer spielt schief |
+| 31.12. | 18:00 | Folge 013 Katzen | Saxofon, einer spielt schief |
+| 31.12. | 22:00 | Folge 014 Pinguine | Trommel, einer ist neben dem Takt |
+| 01.01. | 18:00 | Folge 015 Frösche | Blockflöte, einer spielt schief |
+| 01.01. | 22:00 | Folge 016 Katzen | Saxofon, einer spielt schief |
+| 02.01. | 18:00 | Folge 017 Pinguine | Trommel, einer ist neben dem Takt |
+| 02.01. | 22:00 | Folge 018 Frösche | Blockflöte, einer spielt schief |
 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine

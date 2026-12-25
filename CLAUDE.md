@@ -30,7 +30,7 @@ Baut jeden Tag ein YouTube Short mit einer Musik-Challenge (vier gleiche Tiere, 
 | `video/band/` | Bild: `Band.tsx` Figuren und Hüte, `Buehnen.tsx` Orte und Taktgeber, `Folge.tsx` Ablauf |
 | `pipeline/geheim.ts`, `config/texte.json` | Ver- und Entschlüsseln. YouTube-Titel und Beschreibung ändern: `secrets/texte.json`, dann `npx tsx pipeline/geheim.ts zu secrets/texte.json config/texte.json` |
 | `pipeline/analyst.ts` (`analyst.yml`, täglich) | YouTube-Zahlen, Vergleich der Tierarten, verschlüsselt in `data/analyst.json` (lesen: `npx tsx pipeline/geheim.ts auf data/analyst.json`) |
-| `nightly.yml`, `upload.yml` | hält die Produktion am Laufen (`ketten` in `config/schedule.json`), lädt nach der Freigabe hoch |
+| `nightly.yml`, `upload.yml` | hält die Produktion am Laufen (`ketten` und `vorrat` = Tage im Voraus in `config/schedule.json`), lädt nach der Freigabe hoch |
 
 **Neue Tierart:** Figur in `Band.tsx`, Ort mit eigenem Taktgeber in `Buehnen.tsx`, Eintrag in `arten.ts`, Aufnahmen des Instruments in `pipeline/toene/`. Danach drei Folgen mit verschiedener `--saat` auf dem PC ansehen.
 

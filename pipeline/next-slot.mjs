@@ -10,6 +10,7 @@ for (const l of (process.env.BUILT ?? "").split(/\r?\n/)) if (l.includes(":")) m
 const built = (f) => [...made].some((m) => m && (m === f || (f.length > 1 && m.startsWith(f)) || (m.length > 1 && f.startsWith(m))));
 const cfg = JSON.parse(readFileSync("config/schedule.json", "utf8"));
 const year0 = +from.slice(0, 4);
+const bis = new Date(Date.parse(from) + (cfg.vorrat ?? 7) * 864e5).toISOString().slice(0, 10); // nicht zu weit voraus bauen: Notizen von ofix sollen gleich wirken
 const rows = readFileSync("docs/IDEEN.md", "utf8").split(/\r?\n/).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()))
   .filter((c) => (c.length === 3 || c.length === 4) && /^\d\d\.\d\d\.$/.test(c[0]))
   .map((c) => c.length === 4 ? { date: c[0], time: c[1], film: c[2] } : { date: c[0], time: "", film: c[1] });
@@ -21,7 +22,7 @@ for (const [date, rs] of Object.entries(byDate)) {
   rs.sort((a, b) => a.time.localeCompare(b.time)).forEach((r, i) => {
     const d = +date.slice(3, 5) - +from.slice(5, 7), y = year0 + (d < -6 ? 1 : d > 6 ? -1 : 0); // Plan über Neujahr
     const iso = `${y}-${date.slice(3, 5)}-${date.slice(0, 2)}`;
-    if (iso >= from && !built(norm(r.film))) out.push(`${iso} ${date} ${i + 1} ${r.time || cfg.zeiten[i] || "21:00"}`);
+    if (iso >= from && iso <= bis && !built(norm(r.film))) out.push(`${iso} ${date} ${i + 1} ${r.time || cfg.zeiten[i] || "21:00"}`);
   });
 }
 console.log(out.sort().join("\n"));
