@@ -3,7 +3,7 @@
 // Ergebnis verschlüsselt in data/analyst.json (das Repo ist öffentlich): liest die Freigabe-Seite („Auswertung“) und pipeline/plan.ts (Mischung).
 // Nichts davon ausgeben: auch die Lauf-Protokolle sind öffentlich.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ARTEN } from "./arten.ts";
 import { auf, lies, zu } from "./geheim.ts";
 import { authed, oauth } from "./youtube.ts";
@@ -77,6 +77,7 @@ const arten = Object.fromEntries(Object.keys(ARTEN).map((k) => { const l = alt.f
 const rang = Object.entries(arten).filter(([, a]) => a.n >= 2).sort((x, y) => y[1].punkte - x[1].punkte), satz = (k: string) => `${k} (${ARTEN[k].wort})`, vergleich = rang.length > 1 && rang[0][1].punkte > 1.1 * rang.at(-1)![1].punkte;
 const mitte = alt.map(punkte).sort((a, b) => a - b)[Math.floor(alt.length / 2)] ?? 0;
 for (const v of alle) { const q = mitte ? punkte(v) / mitte : 1; v.review = { verdict: v.ageH < 48 || !(v.stats.avgPct > 0) ? "early" : q > 1.4 ? "hit" : q > 1.08 ? "good" : q > 0.85 ? "ok" : "weak" }; }
+mkdirSync("data", { recursive: true });
 writeFileSync(OUT, JSON.stringify({ geheim: zu({
   updated: now.toISOString(), subs: +(ch.statistics?.subscriberCount ?? 0), arten, videos,
   short: vergleich ? { good: satz(rang[0][0]), bad: satz(rang.at(-1)![0]), next: `${rang[0][0]} kommen öfter, ${rang.at(-1)![0]} seltener.` } : { good: "", bad: "", next: "Alle Tierarten weiter gleich oft, die Zahlen sagen noch nichts Klares." },
