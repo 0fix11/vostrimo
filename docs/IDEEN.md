@@ -31,6 +31,8 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 01.01. | 22:00 | Folge 016 Katzen | Saxofon, einer spielt schief |
 | 02.01. | 18:00 | Folge 017 Pinguine | Trommel, einer ist neben dem Takt |
 | 02.01. | 22:00 | Folge 018 Frösche | Blockflöte, einer spielt schief |
+| 03.01. | 18:00 | Folge 019 Katzen | Saxofon, einer spielt schief |
+| 03.01. | 22:00 | Folge 020 Pinguine | Trommel, einer ist neben dem Takt |
 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine
