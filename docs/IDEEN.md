@@ -39,3 +39,4 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine
 - 25.12. 18:00: Folge 001 Katzen
+- 05.01. 18:00: Folge 003 Frösche
