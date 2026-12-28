@@ -42,3 +42,4 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 - 05.01. 18:00: Folge 003 Frösche
 - 27.12. 22:00: Folge 004 Katzen
 - 28.12. 18:00: Folge 007 Katzen
+- 28.12. 22:00: Folge 006 Frösche
