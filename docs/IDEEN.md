@@ -13,8 +13,6 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 
 | Datum | Zeit | Film | Warum jetzt |
 |---|---|---|---|
-| 25.12. | 18:00 | Folge 001 Katzen | Saxofon, einer spielt schief |
-| 25.12. | 22:00 | Folge 002 Pinguine | Trommel, einer ist neben dem Takt |
 | 26.12. | 18:00 | Folge 003 Frösche | Blockflöte, einer spielt schief |
 | 26.12. | 22:00 | Folge 004 Katzen | Saxofon, einer spielt schief |
 | 27.12. | 18:00 | Folge 005 Pinguine | Trommel, einer ist neben dem Takt |
@@ -37,6 +35,8 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 04.01. | 22:00 | Folge 022 Katzen | Saxofon, einer spielt schief |
 | 05.01. | 18:00 | Folge 023 Pinguine | Trommel, einer ist neben dem Takt |
 | 05.01. | 22:00 | Folge 024 Frösche | Blockflöte, einer spielt schief |
+| 06.01. | 18:00 | Folge 025 Katzen | Saxofon, einer spielt schief |
+| 06.01. | 22:00 | Folge 026 Pinguine | Trommel, einer ist neben dem Takt |
 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine
