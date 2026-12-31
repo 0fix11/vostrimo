@@ -13,8 +13,6 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 
 | Datum | Zeit | Film | Warum jetzt |
 |---|---|---|---|
-| 27.12. | 18:00 | Folge 005 Pinguine | Trommel, einer ist neben dem Takt |
-| 27.12. | 22:00 | Folge 006 Frösche | Blockflöte, einer spielt schief |
 | 28.12. | 18:00 | Folge 007 Katzen | Saxofon, einer spielt schief |
 | 28.12. | 22:00 | Folge 008 Pinguine | Trommel, einer ist neben dem Takt |
 | 29.12. | 18:00 | Folge 009 Frösche | Blockflöte, einer spielt schief |
@@ -37,6 +35,8 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 06.01. | 22:00 | Folge 026 Pinguine | Trommel, einer ist neben dem Takt |
 | 07.01. | 18:00 | Folge 027 Frösche | Blockflöte, einer spielt schief |
 | 07.01. | 22:00 | Folge 028 Katzen | Saxofon, einer spielt schief |
+| 08.01. | 18:00 | Folge 029 Pinguine | Trommel, einer ist neben dem Takt |
+| 08.01. | 22:00 | Folge 030 Frösche | Blockflöte, einer spielt schief |
 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine
