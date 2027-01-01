@@ -11,8 +11,8 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 - [x] 7 GitHub, Schlüssel, YouTube-Login (2026-12-24, Zeitpläne sind aus)
 - [x] 8 Freigabe-Seite (2026-12-24, ofix sieht beide Kanäle)
 - [x] 9 Stil in die Automatik übertragen (2026-12-24, ohne KI, Plan für 8 Tage steht)
-- [ ] 10 Erstes automatisches Video
-- [ ] 11 Dauerbetrieb einschalten
+- [x] 10 Erstes automatisches Video
+- [x] 11 Dauerbetrieb einschalten
 - [ ] 12 Erste Woche
 
 ## Entscheidungen von ofix
@@ -29,7 +29,7 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-25 | Notiz zu Folge 001: Die Melodie der einfachsten Runde soll schön klingen, und in Runde 1 darf nie A falsch sein. |
 
 ## Offen / wartet auf
-- **Schritt 10:** Folge 002 Pinguine ist freigegeben und hochgeladen (geplant 25.12., 19:00, so von ofix gewählt). Folge 001 Katzen wurde nach ofix' Notiz neu gebaut (schönere Melodie, Runde 1 nie A) und wartet auf die Freigabe. Abhaken, wenn die erste Folge pünktlich online ging.
-- **Schritt 11:** eingeschaltet am 25.12.2026: zwei Folgen pro Tag, 18:00 und 22:00, zwei Tage Vorrat (`config/schedule.json`). Abhaken, wenn die Produktion einmal von selbst nach Zeitplan gestartet ist (`gh run list -R 0fix11/vostrimo -w nightly.yml --json event`).
+- **Schritt 10 und 11 fertig (01.01.2027):** Alle bisher fälligen Folgen gingen pünktlich online, Produktion, Wochenplan und Analyst laufen seit 26.12. jeden Tag von selbst.
+- **Schritt 12 läuft:** ofix' Notizen zu Folge 003 und 004 umsetzen: mehr Tierarten, andere Orte, andere Aufstellung, neue Aufgaben (verstimmtes Instrument, Auflösung in Hertz). Entwurf: Waschbären mit Ukulelen am Lagerfeuer (Zweig `entwurf-waschbaeren`, nur lokal). Erst nach ofix' „passt“ in die tägliche Produktion. Zahlen der ersten Woche: nur im Vault, nicht hier.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Maßstab nachbauen: Aufgabe `stories/runden/katzen-dach.json`. Probefolge auf dem PC (etwa 90 s): `npx tsx pipeline/folge.ts --film "Folge 001 Katzen" --run runs/probe`.
