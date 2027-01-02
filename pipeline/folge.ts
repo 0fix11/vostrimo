@@ -16,7 +16,10 @@ const HUETE: Hut[] = ["schlafmuetze", "zylinder", "blumentopf", "kopfhoerer", "w
 const FRAGEN = {
   Ton: [["Four {viele}. One can't play.", "Who is it?"], ["Same tune. One wrong note.", "Who is it?"], ["One {eins} is out of tune.", "Which one?"], ["Four {viele}, one bad note.", "Find it!"], ["Can you hear it?", "Who's off-key?"]],
   Takt: [["Four drummers. One is lost.", "Who is it?"], ["Same beat. One is off.", "Who is it?"], ["One {eins} can't keep time.", "Which one?"], ["Four drummers, one mistake.", "Find it!"], ["Can you hear it?", "Who's off beat?"]],
+  Hz: [["One ukulele is out of tune.", "Which one?"], ["Same string. One is off.", "Which one?"], ["Four {viele}, one bad string.", "Find it!"], ["All the same note. Almost.", "Who's off?"], ["Can you hear it?", "Who is it?"]],
 };
+// Hz: alle zupfen dieselbe Saite (440 Hz), nur der Rhythmus wechselt. Der letzte Ton klingt lang, damit man ihn vergleichen kann
+const ZUPF = [[[0, 0.9], [1, 0.6], [1.67, 0.3], [2, 1.8]], [[0, 0.6], [0.67, 0.3], [1, 0.9], [2, 1.8]], [[0, 0.3], [0.33, 0.3], [0.67, 0.3], [1, 0.9], [2, 1.8]], [[0, 0.9], [1, 0.3], [1.33, 0.3], [1.67, 0.3], [2, 1.8]], [[0, 1.3], [1.33, 0.3], [1.67, 0.3], [2, 1.8]]], SAITE = 69;
 // Töne: [Schlag, Dauer, Stärke], swingend. Der Fehler sitzt immer auf einem langen Ton (ab 0.9)
 const RHYTHMUS: Record<string, number[][]> = {
   schaukel: [[0, 0.6, 1], [0.67, 0.3, 0.8], [1, 0.6, 1], [1.67, 0.3, 0.8], [2, 1.6, 1]],
@@ -71,6 +74,11 @@ export function aufgabe(film: string, saat = "") {
   }
   const [r1, art, m1] = LEICHT[(nr + (saat ? w.zahl(1, LEICHT.length - 1) : 0)) % LEICHT.length], dur = art === "dur", g = w.zahl(...a.grund), cent = [w.zahl(58, 68), w.zahl(39, 45), w.zahl(24, 28)];
   const melodien = [[r1, m1] as const, ...w.misch(Object.entries(SCHWER[art])).slice(0, 2).map(([r, l]) => [r, w.eins(l)] as const)], rh = melodien.map(([r]) => RHYTHMUS[r]);
+  if (a.art === "Hz") { // das ganze Instrument ist verstimmt, also jeder Ton. 17, 8 und 4 Hz waren ofix zu leicht (02.01.2027), darum überall die Hälfte
+    const hz = [w.zahl(7, 9), 4, 2], rhythmen = w.misch(ZUPF), d: Note[] = RHYTHMUS[r1].map(([b, l, st], k) => [b, g + m1[k], l, st]), akkord = [g, g + (dur ? 4 : 3), g + 7, g + 12];
+    return { ...basis, hz: true, tempo: w.eins([116, 120, 124]), akkorde: [akkord, [g, g + 5, g + 9, g + 12]], finale: [...d, ...[0, 1, 2, 3].flatMap((b) => akkord.slice(0, 3).map((m): Note => [b, m, b === 3 ? 1 : 0.9, b % 2 ? 0.25 : 0.4]))],
+      runden: rhythmen.slice(0, 3).map((r, i) => ({ phrase: r.map(([b, l], k): Note => [b, SAITE, l, k ? 0.9 : 1]), falsch: falsch[i], roulette: i === 2, fehler: [r.length - 1, ...r.keys()].filter((k, j, l) => l.indexOf(k) === j).map((k) => [k, +(1200 * Math.log2(1 + (vor[i] * hz[i]) / 440)).toFixed(3), 0]) })) };
+  }
   const phrase = (i: number): Note[] => rh[i].map(([b, d, st], k) => [b, g + melodien[i][1][k], d, st]);
   // zweite Stimme im Schluss: der nächste Dreiklangston mindestens eine Terz tiefer (die Blockflöte kommt nicht unter den Grundton)
   const tiefer = (x: number) => [-5, 0, dur ? 4 : 3, 7].filter((s) => s <= x - 3 && (s >= 0 || a.klang === "saxofon")).at(-1);
@@ -112,7 +120,7 @@ if (process.argv[1]?.endsWith("folge.ts")) {
   remotion("ffmpeg", "-v", "error", "-y", "-i", `${dir}/bild.mp4`, "-i", `${dir}/ton.wav`, "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", `${dir}/final.mp4`);
   rmSync(`${dir}/bild.mp4`);
   // YouTube-Texte: verschlüsselt im Repo, offen nur in secrets/texte.json
-  const T = lies("config/texte.json")[a.runden[0].fehler[0][2] ? "Takt" : "Ton"], fuell = (s: string) => s.replaceAll("{eins}", art.eins).replaceAll("{viele}", art.viele);
+  const T = lies("config/texte.json")[a.hz ? "Hz" : a.runden[0].fehler[0][2] ? "Takt" : "Ton"], fuell = (s: string) => s.replaceAll("{eins}", art.eins).replaceAll("{viele}", art.viele);
   const youtube = alt?.youtube ?? { title: fuell(T.titel[nr % T.titel.length]), description: fuell(T.text), tags: [...T.tags, art.eins, art.viele] };
   datei("story.json", { movie: film, year: alt?.year ?? new Date().getFullYear(), lang: "en", youtube, sources: [], aufgabe: a });
   datei("ranking.json", { youtube, sources: [] });

@@ -21,7 +21,7 @@ const zahlen = (lies("data/analyst.json")?.arten ?? {}) as Record<string, { n: n
 const gewicht = (k: string) => (reif && schnitt ? Math.min(1.5, Math.max(0.75, zahlen[k].punkte / schnitt)) : 1);
 for (let i = 1; i <= TAGE; i++) for (const time of cfg.zeiten) {
   const iso = ort(jetzt + i * 864e5).slice(0, 10);
-  if (rows.some((r) => r.iso === iso && r.time === time)) continue;
+  if (rows.some((r) => r.iso === iso && r.time === time) || md.includes(`- ${iso.slice(8, 10)}.${iso.slice(5, 7)}. ${time}: `)) continue; // auch belegt: eine hochgeladene Folge unter „Erledigt“
   const vorher = rows.filter((r) => r.iso + r.time < iso + time).sort((a, b) => (a.iso + a.time).localeCompare(b.iso + b.time)), abstand = (k: string) => { const j = vorher.map((r) => r.film.includes(k)).lastIndexOf(true); return j < 0 ? 99 : vorher.length - j; };
   const k = namen.filter((x) => abstand(x) > 1).sort((a, b) => abstand(b) * gewicht(b) - abstand(a) * gewicht(a))[0];
   rows.push({ iso, time, film: `Folge ${String(++nr).padStart(3, "0")} ${k}`, why: ARTEN[k].wort });

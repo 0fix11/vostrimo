@@ -1,7 +1,7 @@
 # Ideen Vostrimo
 
 Gepflegt von `pipeline/plan.ts` (ohne KI) und über die Freigabe-Seite. Aufbau nicht ändern: Die Automatik liest Überschriften und Tabelle genau so.
-In der Spalte „Film“ steht der Name der Folge. Er bestimmt die Tierart (Katzen, Pinguine oder Frösche), alles andere wird ausgerechnet (`pipeline/folge.ts`).
+In der Spalte „Film“ steht der Name der Folge. Er bestimmt die Tierart (Liste in `pipeline/arten.ts`), alles andere wird ausgerechnet (`pipeline/folge.ts`).
 Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut ist.
 
 **Auswahlregeln**
@@ -13,8 +13,6 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 
 | Datum | Zeit | Film | Warum jetzt |
 |---|---|---|---|
-| 29.12. | 18:00 | Folge 009 Frösche | Blockflöte, einer spielt schief |
-| 29.12. | 22:00 | Folge 010 Katzen | Saxofon, einer spielt schief |
 | 30.12. | 18:00 | Folge 011 Pinguine | Trommel, einer ist neben dem Takt |
 | 30.12. | 22:00 | Folge 012 Frösche | Blockflöte, einer spielt schief |
 | 31.12. | 18:00 | Folge 013 Katzen | Saxofon, einer spielt schief |
@@ -23,20 +21,21 @@ Eine Nummer nie zweimal vergeben, daran erkennt die Automatik, was schon gebaut 
 | 01.01. | 22:00 | Folge 016 Katzen | Saxofon, einer spielt schief |
 | 02.01. | 18:00 | Folge 017 Pinguine | Trommel, einer ist neben dem Takt |
 | 02.01. | 22:00 | Folge 018 Frösche | Blockflöte, einer spielt schief |
-| 03.01. | 18:00 | Folge 019 Katzen | Saxofon, einer spielt schief |
+| 03.01. | 18:00 | Folge 023 Waschbären | Ukulele, eine ist verstimmt |
 | 03.01. | 22:00 | Folge 020 Pinguine | Trommel, einer ist neben dem Takt |
 | 04.01. | 18:00 | Folge 021 Frösche | Blockflöte, einer spielt schief |
 | 04.01. | 22:00 | Folge 022 Katzen | Saxofon, einer spielt schief |
-| 05.01. | 18:00 | Folge 023 Pinguine | Trommel, einer ist neben dem Takt |
-| 05.01. | 22:00 | Folge 024 Frösche | Blockflöte, einer spielt schief |
-| 06.01. | 18:00 | Folge 025 Katzen | Saxofon, einer spielt schief |
-| 06.01. | 22:00 | Folge 026 Pinguine | Trommel, einer ist neben dem Takt |
-| 07.01. | 18:00 | Folge 027 Frösche | Blockflöte, einer spielt schief |
-| 07.01. | 22:00 | Folge 028 Katzen | Saxofon, einer spielt schief |
+| 05.01. | 22:00 | Folge 024 Waschbären | Ukulele, eine ist verstimmt |
+| 06.01. | 18:00 | Folge 025 Pinguine | Trommel, einer ist neben dem Takt |
+| 06.01. | 22:00 | Folge 026 Frösche | Blockflöte, einer spielt schief |
+| 07.01. | 18:00 | Folge 027 Katzen | Saxofon, einer spielt schief |
+| 07.01. | 22:00 | Folge 028 Waschbären | Ukulele, eine ist verstimmt |
 | 08.01. | 18:00 | Folge 029 Pinguine | Trommel, einer ist neben dem Takt |
 | 08.01. | 22:00 | Folge 030 Frösche | Blockflöte, einer spielt schief |
 | 09.01. | 18:00 | Folge 031 Katzen | Saxofon, einer spielt schief |
-| 09.01. | 22:00 | Folge 032 Pinguine | Trommel, einer ist neben dem Takt |
+| 09.01. | 22:00 | Folge 032 Waschbären | Ukulele, eine ist verstimmt |
+| 10.01. | 18:00 | Folge 033 Pinguine | Trommel, einer ist neben dem Takt |
+| 10.01. | 22:00 | Folge 034 Frösche | Blockflöte, einer spielt schief |
 
 ## Erledigt
 - 25.12. 19:00: Folge 002 Pinguine

@@ -1,7 +1,7 @@
 """Spielt kurze Phrasen mit echten Aufnahmen (VCSL, CC0) und baut gezielt einen Fehler ein.
 
 Aufruf: .venv-cb/Scripts/python -I pipeline/klang.py <aufgabe.json> <ziel.wav>   -> ziel.wav und ziel.zeiten.json (wer spielt wann)
-Aufgabe: {"tempo":112, "klang":"saxofon|floete|trommel", "pause":0.3, "puls":false, "phrase":[[schlag, midi, dauer, staerke], ...],
+Aufgabe: {"tempo":112, "klang":"saxofon|floete|trommel|ukulele", "pause":0.3, "puls":false, "phrase":[[schlag, midi, dauer, staerke], ...],
           "falsch":2, "fehler":[[note, cent, ms], ...]}   Alle spielen dieselbe Phrase, nur der Falsche bekommt die Fehler.
 Ganzes Video: {"tempo":120, "klang":"saxofon", "akkorde":[[midi, ...], ...], "finale":[[schlag, midi, dauer, staerke], ...],
           "runden":[{"phrase":..., "falsch":..., "fehler":[[note, cent, ms], ...], "roulette":false}, ...]}
@@ -39,7 +39,21 @@ def toene(art):
     return aus
 
 
+@lru_cache(None)
+def zupf(hz, dauer):
+    """Ukulele, ausgerechnet statt aufgenommen: So stimmt die Hz-Zahl genau (gezupfte Aufnahmen starten zu hoch und sinken ab). Obertöne einer bei 22 % gezupften Nylonsaite, hohe klingen schneller aus, dazu der dumpfe Korpus."""
+    t = np.arange(int((dauer + 0.07) * SR)) / SR; x = np.zeros(len(t))
+    for k in range(1, int(9000 / hz) + 1):
+        f = k * hz; korpus = 1 + sum(g * np.exp(-((f - m) / b) ** 2) for m, b, g in ((270, 70, 0.9), (480, 130, 0.8), (1050, 300, 0.6), (2300, 500, 0.35)))
+        x += np.sin(np.pi * k * 0.22) / k ** 1.5 * korpus * (0.72 * np.exp(-t * (2.6 + 1.5 * k)) + 0.28 * np.exp(-t * (1.1 + 0.5 * k))) * np.sin(2 * np.pi * f * t)
+    r = np.random.default_rng(int(hz)).standard_normal(len(t)); r = np.convolve(r, np.ones(14) / 14, "same")
+    return x + 0.5 * np.sin(2 * np.pi * 265 * t) * np.exp(-t * 55) + 0.35 * r * np.exp(-t * 190)
+
+
 def ton(klang, midi, dauer, staerke, cent):
+    if klang == "ukulele":
+        x = zupf(librosa.midi_to_hz(midi + cent / 100), dauer); aus = int(0.08 * SR); x[-aus:] *= np.cos(np.linspace(0, np.pi / 2, aus)) ** 2; x[:96] *= np.linspace(0, 1, 96)
+        return x / (np.sqrt(np.mean(x[: int(0.4 * SR)] ** 2)) + 1e-9) * db(-20) * staerke
     art = "saxofon-kurz" if klang == "saxofon" and dauer < 0.3 else klang
     p, f0 = toene(art)[min(toene(art), key=lambda m: abs(m - midi))]
     roh, sr = lade(p); hz = librosa.midi_to_hz(midi + cent / 100)
@@ -130,7 +144,7 @@ def pruefe(a, trocken, runden):
             if a["klang"] == "trommel":
                 w = np.sqrt(np.mean(m[int((soll - 0.02) * SR):][:2400].reshape(-1, 48) ** 2, 1)); v = w[:12].mean(); ab = abs(float(np.argmax(w > v + 0.3 * (w.max() - v))) - 20); ok = ab < 6  # 1-ms-Stücke, v = Nachklang davor
             elif d * s > 0.25:
-                k = int((soll + 0.09) * SR); hz = librosa.midi_to_hz(midi + c / 100); ab = abs(1200 * np.log2(hoehe(m[k:k + int((d * s - 0.1) * SR)], SR, hz) / hz)); ok = ab < 6
+                k = int((soll + 0.09) * SR); hz = librosa.midi_to_hz(midi + c / 100); ab = abs(1200 * np.log2(hoehe(m[k:k + int((d * s - 0.1) * SR)], SR, hz) / hz)); ok = ab < (2 if a["klang"] == "ukulele" else 6)  # Ukulele: 2 Hz Fehler sind nur 8 Cent, da muss der Rest genau sitzen
             else: continue
             schlimm = max(schlimm, ab)
             if not ok: raise SystemExit(f"Runde {nr // 4 + 1}, Spieler {'ABCD'[wer]}, Ton {i + 1}: {ab:.1f} daneben (cent bzw. ms)")

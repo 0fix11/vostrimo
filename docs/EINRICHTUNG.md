@@ -27,9 +27,10 @@ Stand der geführten Einrichtung (Skill `neuer-kanal`). Jeder Chat liest das zue
 | 2026-12-24 | Kanalname gewählt (nur in `secrets/kanal.json`). |
 | 2026-12-25 | Zwei Folgen pro Tag, 18:00 und 22:00 Uhr, online erst nach der Freigabe. |
 | 2026-12-25 | Notiz zu Folge 001: Die Melodie der einfachsten Runde soll schön klingen, und in Runde 1 darf nie A falsch sein. |
+| 2027-01-02 | Waschbären mit verstimmter Ukulele: „zu leicht“ bei 17, 8 und 4 Hz, „Passt“ bei 9, 4 und 2 Hz. |
 
 ## Offen / wartet auf
 - **Schritt 10 und 11 fertig (01.01.2027):** Alle bisher fälligen Folgen gingen pünktlich online, Produktion, Wochenplan und Analyst laufen seit 26.12. jeden Tag von selbst.
-- **Schritt 12 läuft:** ofix' Notizen zu Folge 003 und 004 umsetzen: mehr Tierarten, andere Orte, andere Aufstellung, neue Aufgaben (verstimmtes Instrument, Auflösung in Hertz). Entwurf: Waschbären mit Ukulelen am Lagerfeuer (Zweig `entwurf-waschbaeren`, nur lokal). Erst nach ofix' „passt“ in die tägliche Produktion. Zahlen der ersten Woche: nur im Vault, nicht hier.
+- **Schritt 12 läuft:** ofix' Notizen zu Folge 003 und 004 (mehr Abwechslung, Aufgabe in Hertz): Waschbären sind seit 02.01.2027 in der täglichen Produktion. Als Nächstes weitere Tiere, Orte und Aufstellungen, jede neue Art zuerst als Entwurf zeigen. Zahlen der ersten Woche: nur im Vault, nicht hier.
 - Kanalbilder: Vorlagen in `runs/branding/`, gebaut aus `video/band/Kanalbild.tsx`.
 - Maßstab nachbauen: Aufgabe `stories/runden/katzen-dach.json`. Probefolge auf dem PC (etwa 90 s): `npx tsx pipeline/folge.ts --film "Folge 001 Katzen" --run runs/probe`.

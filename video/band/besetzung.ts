@@ -18,6 +18,7 @@ export const BESETZUNG: Record<Tier, Musiker[]> = {
     { hut: "seerose", kleid: ["#88a255", "#69833d"], lid: [0.1, 0.1], mund: "laecheln" },
     { hut: "kapitaen", kleid: ["#e6dfd0", "#c3b8a2"], streifen: "#2f3f5e", lid: [0.1, 0.1], mund: "laecheln" },
   ],
+  waschbaer: [], // trägt die Hüte der anderen
 };
 /** Jeder Hut kommt mit seiner Kleidung und passt auf jede Tierart (so ist jede Folge anders besetzt) */
 export const mitHut = (h: Hut): Musiker => Object.values(BESETZUNG).flat().find((m) => m.hut === h)!;

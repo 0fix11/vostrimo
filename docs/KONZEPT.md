@@ -55,10 +55,13 @@ Zahlen: 42–58 s (Rhythmus-Übung zum Mitklatschen nur 15 s), Tempo etwa 90–1
 | Katzen, Saxofon | Dach, Abend bis Nacht | Nachbar klopft mit dem Pantoffel | wirft den Pantoffel |
 | Pinguine, Trommel | Eisschollen, Polarlicht | Robbe klatscht | stapelt Fische auf dem Kopf, sie fliegen weg |
 | Frösche, Blockflöte | Teich, Sonnenuntergang | Specht hackt am Pfahl | Pfahl bricht, Specht landet auf einem Kopf |
+| Waschbären, Ukulele | Lagerfeuer im Wald, Halbkreis | Biber klatscht mit dem Schwanz | grillt ein Marshmallow, es brennt immer mehr an |
 
 - **Kleine Geschichte dazu (Katzen):** Der Nachbar klopft von Runde zu Runde wütender. Am Ende spielen alle zusammen richtig, da wirft er den Pantoffel, und der Takt hört auf. Schlussfrage: „How many did you get? ? out of 3“.
 - **Jeder Hut hat seinen Gag beim falschen Ton:** Blume knickt ein, Schlafmütze rutscht über die Augen, Zylinder fliegt hoch.
 - **Anzeige beim Takt:** vier Wimpel an der Leine = richtige Schläge, Punkte darunter = gespielte Schläge, der Abstand ist echt („too late“, „a hair late“). Fehler: etwa 150 → 78 → 48 Millisekunden.
+- **Verstimmtes Instrument (ofix, 02.01.2027, „Passt“):** Alle zupfen denselben Ton (440 Hz), ein Instrument ist ganz verstimmt. Auflösung mit Stimmgerät in Hertz: 7 bis 9, dann 4, dann 2 Hz. 17, 8 und 4 Hz waren zu leicht.
+- **Abwechslung (ofix, Notizen zu Folge 003 und 004):** Nicht immer dieselben Tiere, derselbe Ort und dieselbe Aufstellung. Jede neue Tierart bekommt eine eigene Aufstellung (Plätze in `Buehnen.tsx`).
 - **Eigene Anzeige beim Ton:** Draht = richtiger Ton, Vogel = gespielter Ton, der Abstand ist echt (3,3 Pixel pro Cent). Blume auf dem Hut knickt beim falschen Ton ein.
 - **Fair bleiben:** Beim Vorspielen bewegen sich alle gleich, das Bild verrät die Lösung nie.
 

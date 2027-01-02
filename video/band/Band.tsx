@@ -2,7 +2,7 @@
 // Flach und matt mit zwei Tönen pro Fläche, ohne Konturen. Eine Figur = 300 x 380, Boden bei y = 370.
 import React from "react";
 
-export type Tier = "katze" | "pinguin" | "frosch";
+export type Tier = "katze" | "pinguin" | "frosch" | "waschbaer";
 export type Hut = "zylinder" | "schlafmuetze" | "kopfhoerer" | "blumentopf" | "wikinger" | "uschanka" | "bommel" | "schnorchel" | "krone" | "koch" | "seerose" | "kapitaen";
 export type Musiker = { hut: Hut; kleid: [string, string]; streifen?: string; schal?: [string, string]; fliege?: string; lid?: [number, number]; mund?: "laecheln" | "grinsen" | "lachen"; blick?: [number, number] };
 /** Bewegung, alles in Grad bzw. Pixeln, 0 = Ruhe. Gelenke: Körper am Boden (150,370), Kopf am Hals (150,214), Instrument am Mund (152,190), Schwanz (104,338) */
@@ -57,7 +57,13 @@ const Saxofon = () => <g><Linie d="M150 190 L176 180 Q192 176 193 200" f="#a87a3
 const Trommel = () => <g><Z f="#b04c3f" s="#8b372d" dx={-14} dy={0}><path d="M84 292 V346 A66 17 0 0 0 216 346 V292Z" /></Z><path d="M88 304 L108 352 L130 312 L150 358 L170 312 L192 352 L212 304" fill="none" stroke="#ead8b6" strokeWidth={4} strokeLinejoin="round" /><path d="M84 346 A66 17 0 0 0 216 346" fill="none" stroke="#d3b27a" strokeWidth={9} strokeLinecap="round" /><ellipse cx={150} cy={292} rx={68} ry={18} fill="#d3b27a" /><ellipse cx={150} cy={290} rx={58} ry={13} fill="#f3ecdd" /></g>;
 const Rohrfloete = () => <g transform="rotate(42 150 190)"><Z f="#c7a25f" s="#997640" dx={0} dy={-5}><rect x={140} y={182} width={148} height={17} rx={6} /></Z>{[176, 222, 268].map((x) => <rect key={x} x={x} y={181} width={6} height={19} rx={2} fill="#7f5f30" />)}{[196, 208, 238, 251].map((x) => <circle key={x} cx={x} cy={189} r={3.6} fill="#4c3718" />)}</g>;
 
-const KATZE = { f: "#cf7f47", s: "#ac6233", d: "#94502a", c: "#f3e2c8" }, PINGUIN = { f: "#343b58", s: "#262c45", w: "#eef0ee", ws: "#d3d9de" }, FROSCH = { f: "#88a255", s: "#69833d", d: "#587032", c: "#e8e3b8" };
+/** Ukulele quer vor dem Bauch, Ursprung = Schallloch. zupf: 0 = Saite angezupft .. 1 Hand ausgeholt, klang: wie stark die Saiten gerade schwingen */
+const Ukulele: React.FC<{ zupf: number; klang: number; f: string; s: string }> = ({ zupf, klang, f, s }) => <g><Z f="#7b4f33" s="#5b3823" dx={0} dy={-3}><rect x={34} y={-8} width={92} height={15} rx={3} /></Z>{[56, 74, 92, 110].map((x) => <path key={x} d={`M${x} -9 V6`} stroke="#d8c39a" strokeWidth={2.5} />)}<Z f="#8d5d3d" s="#5b3823" dx={-2} dy={-3}><path d="M122 -13 L156 -17 Q162 0 156 17 L122 11Z" /></Z>{[[134, -19], [150, -21], [134, 18], [150, 20]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={5} fill="#f0e2c8" />)}
+  <Z f="#d99a55" s="#b27536" dx={-4} dy={-6}><path d="M44 0 C44 26 24 36 6 29 C-4 25 -12 27 -20 33 C-46 50 -86 34 -86 0 C-86 -34 -46 -50 -20 -33 C-12 -27 -4 -25 6 -29 C24 -36 44 -26 44 0Z" /></Z><circle r={16} fill="#8a5526" /><circle r={12} fill="#3f2415" /><rect x={-60} y={-15} width={9} height={30} rx={3} fill="#5b3823" />
+  {[-7.5, -2.5, 2.5, 7.5].map((y, i) => <g key={y}>{i === 3 && klang > 0.05 && <path d={`M-55 ${y} Q34 ${y + 9 * klang} 124 ${y} Q34 ${y - 9 * klang} -55 ${y}Z`} fill="#fff6dc" opacity={0.65} />}<path d={`M-55 ${y} H124`} stroke="#fbf2dc" strokeWidth={2} /></g>)}
+  <Pfote x={84} y={10} f={f} s={s} dreh={70} /><Pfote x={-16} y={16 - 30 * zupf} f={f} s={s} dreh={-28 - 14 * zupf} /></g>;
+
+const WASCHBAER = { f: "#a39a92", s: "#7f7671", d: "#3d363b", c: "#f3ecde" }, KATZE = { f: "#cf7f47", s: "#ac6233", d: "#94502a", c: "#f3e2c8" }, PINGUIN = { f: "#343b58", s: "#262c45", w: "#eef0ee", ws: "#d3d9de" }, FROSCH = { f: "#88a255", s: "#69833d", d: "#587032", c: "#e8e3b8" };
 
 type Teile = { m: Musiker; p: Pose; hut: React.ReactNode };
 const lider = (m: Musiker, p: Pose) => (m.lid ?? [0, 0]).map((l) => (l >= 1 || (p.lid ?? 0) >= 1 ? 1 : Math.max(l, p.lid ?? 0)));
@@ -87,7 +93,16 @@ const Frosch: React.FC<Teile> = ({ m, p, hut }) => { const F = FROSCH, [l1, l2] 
     <circle cx={139} cy={150} r={4} fill={F.d} /><circle cx={161} cy={150} r={4} fill={F.d} /><Mund x={150} y={180} b={p.lacht ? 62 : 76} art={p.lacht ? "lachen" : m.mund === "lachen" ? "grinsen" : m.mund /* mit offenem Mund kann er nicht flöten */} w={7} /><Backen x1={66} x2={234} y={162} f="#e0785a" dick={p.puste} />
     {hut}<g transform={`translate(${26 * (p.ab ?? 0)} ${50 * (p.ab ?? 0)}) rotate(${(p.instrument ?? 0) + 14 * (p.ab ?? 0)} 152 190)`}><Rohrfloete /><Pfote x={184} y={214} f={F.f} s={F.s} dreh={34} /><Pfote x={222} y={250} f={F.f} s={F.s} dreh={34} /></g></g></>; };
 
-export const BAU: Record<Tier, { Koerper: React.FC<Teile>; hut: [number, number, number] }> = { katze: { Koerper: Katze, hut: [150, 58, 0.92] }, pinguin: { Koerper: Pinguin, hut: [150, 74, 1] }, frosch: { Koerper: Frosch, hut: [150, 68, 0.84] } };
+const Waschbaer: React.FC<Teile> = ({ m, p, hut }) => { const W = WASCHBAER, [l1, l2] = lider(m, p), schwanz = "M108 342 C58 354 20 322 34 262", [al, ar] = p.arme ?? [0.5, 0.5];
+  return <><g transform={`rotate(${p.schwanz ?? 0} 108 342)`}><path d={schwanz} fill="none" stroke={W.f} strokeWidth={42} strokeLinecap="round" /><path d={schwanz} fill="none" stroke={W.d} strokeWidth={42} strokeDasharray="17 19" strokeDashoffset={-22} /><Linie d="M34.4 260 L34 262" f={W.d} w={42} /></g>
+    <ellipse cx={120} cy={362} rx={28} ry={12} fill={W.d} /><ellipse cx={182} cy={362} rx={28} ry={12} fill={W.d} /><Rumpf m={m} />
+    <g transform={`rotate(${p.kopf ?? 0} 150 214)`}>{[76, 224].map((x) => <g key={x}><Z f={W.f} s={W.s} dx={-4} dy={-4}><circle cx={x} cy={72} r={31} /></Z><circle cx={x} cy={74} r={19} fill={W.c} /><circle cx={x + (x < 150 ? 3 : -3)} cy={79} r={13} fill={W.d} /></g>)}
+    <Z f={W.f} s={W.s} innen={<><path d="M150 134 C128 96 76 88 52 130 L46 176 H254 L248 130 C224 88 172 96 150 134Z" fill={W.c} /><path d="M150 152 C128 112 84 102 50 146 L44 176 C70 190 110 190 130 166 H170 C190 190 230 190 256 176 L250 146 C216 102 172 112 150 152Z" fill={W.d} /><path d="M139 44 L150 122 L161 44Z" fill={W.s} /><path d="M30 178 Q92 196 104 180 Q126 156 150 156 Q174 156 196 180 Q208 196 270 178 V232 H30Z" fill={W.c} /></>}><path d="M150 48 C206 48 238 84 246 126 L268 168 L240 182 C222 210 188 221 150 221 C112 221 78 210 60 182 L32 168 L54 126 C62 84 94 48 150 48Z" /></Z>
+    <Auge x={104} y={140} r={24} iris="#f2c765" form="rund" lid={l1} haut={W.d} rand={l1 >= 1 ? W.c : undefined} blick={m.blick} /><Auge x={196} y={140} r={24} iris="#f2c765" form="rund" lid={l2} haut={W.d} rand={l2 >= 1 ? W.c : undefined} blick={m.blick} />
+    <ellipse cx={150} cy={169} rx={16} ry={11.5} fill={DUNKEL} /><ellipse cx={145} cy={165} rx={5} ry={3} fill="#fff" opacity={0.75} /><Mund x={150} y={p.lacht ? 190 : 194} b={p.lacht ? 27 : 24} art={p.lacht ? "lachen" : m.mund} w={6} /><Backen x1={88} x2={212} y={190} f="#ef9a86" dick={p.lacht ? 0.5 : 0.2} />{hut}</g>
+    <g transform={`translate(${134 - 4 * (p.ab ?? 0)} ${300 + 12 * (p.ab ?? 0)}) rotate(${-21 + 0.35 * (p.instrument ?? 0) + 9 * (p.ab ?? 0)})`}><Ukulele zupf={Math.min(al, ar)} klang={p.ab ? 0 : p.puste ?? 0} f={W.d} s="#2b262b" /></g></>; };
+
+export const BAU: Record<Tier, { Koerper: React.FC<Teile>; hut: [number, number, number] }> = { katze: { Koerper: Katze, hut: [150, 58, 0.92] }, pinguin: { Koerper: Pinguin, hut: [150, 74, 1] }, frosch: { Koerper: Frosch, hut: [150, 68, 0.84] }, waschbaer: { Koerper: Waschbaer, hut: [150, 62, 0.92] } };
 /** Wie hoch ein Hut über der Krempe ist: dort landet, was am Schluss auf den Kopf fällt */
 export const HUTHOEHE: Record<Hut, number> = { zylinder: 106, schlafmuetze: 92, kopfhoerer: 37, blumentopf: 82, wikinger: 88, uschanka: 90, bommel: 126, schnorchel: 44, krone: 66, koch: 112, seerose: 74, kapitaen: 82 };
 /** aktiv: 1 = hell, 0 = etwas dunkler, dazwischen = Übergang */

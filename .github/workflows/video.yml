@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       film:
-        description: "Name der Folge ohne Plan, z. B. Folge 001 Katzen (Katzen, Pinguine oder Frösche)"
+        description: "Name der Folge ohne Plan, z. B. Folge 001 Katzen (Tierart aus pipeline/arten.ts)"
         required: false
       neu:
         description: "Bei einer Überarbeitung: ganz neue Melodien und Hüte"
